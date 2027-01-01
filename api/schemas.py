@@ -1,16 +1,25 @@
 """Kontrak data. Uang dalam rupiah bulat, tarif dan margin dalam basis poin (15% = 1500)."""
 
+import re
 from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, Field, StringConstraints, model_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, StringConstraints, model_validator
+
+
+def _tanpa_kendali(nilai):
+    """Karakter kendali tidak bisa disimpan Postgres dan tidak pernah bermakna di nama atau kode produk."""
+    return re.sub(r"[\x00-\x1f\x7f]+", " ", nilai) if isinstance(nilai, str) else nilai
+
+
+Bersih = BeforeValidator(_tanpa_kendali)
 
 Rupiah = Annotated[int, Field(ge=0, le=10_000_000_000)]
 Jumlah = Annotated[int, Field(ge=0, le=100_000_000)]
 BasisPoin = Annotated[int, Field(ge=0, le=10_000)]
-Teks = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
-Sku = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+Teks = Annotated[str, Bersih, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+Sku = Annotated[str, Bersih, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 
 StatusMargin = Literal["sehat", "di_bawah_target", "belum_bisa_dihitung"]
 Penyebab = Literal["hpp_tinggi", "diskon_besar", "iklan_boros", "potongan_tinggi", "harga_kurang"]
@@ -35,7 +44,7 @@ class ProductRow(BaseModel):
 
 
 class FeeRule(BaseModel):
-    nama: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+    nama: Annotated[str, Bersih, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
     tarif_bp: BasisPoin
     batas_rp: Rupiah | None = None
 
@@ -118,6 +127,7 @@ class Toko(BaseModel):
     batas: Constraints
     contoh: bool
     kedaluwarsa: datetime
+    run_id: str | None = None
 
 
 class DampakTarif(BaseModel):
@@ -174,7 +184,7 @@ class TanpaUsulan(BaseModel):
 class RunRequest(BaseModel):
     """Target boleh berupa kalimat, angka, atau keduanya. Angka selalu menang."""
 
-    tujuan: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)] = ""
+    tujuan: Annotated[str, Bersih, StringConstraints(strip_whitespace=True, max_length=300)] = ""
     batas: Constraints | None = None
 
 

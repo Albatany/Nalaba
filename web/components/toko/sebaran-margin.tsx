@@ -71,7 +71,8 @@ export default function SebaranMargin({
   return (
     <figure className="flex h-full flex-col">
       <figcaption className="font-bold">Sebaran margin</figcaption>
-      <div role="img" aria-label={`Sebaran margin: ${ringkas}. Target ${persen(targetBp)}.`} className="mt-2 h-60 w-full text-sm">
+      <div role="img" aria-label={`Sebaran margin: ${ringkas}. Target ${persen(targetBp)}.`} className="relative mt-2 min-h-60 flex-1 text-sm">
+        <div className="absolute inset-0">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 560, height: 240 }}>
           <BarChart data={data} margin={{ top: 28, right: 4, bottom: 0, left: 4 }} barCategoryGap={4} accessibilityLayer={false}>
             <XAxis
@@ -105,6 +106,7 @@ export default function SebaranMargin({
             />
           </BarChart>
         </ResponsiveContainer>
+        </div>
       </div>
     </figure>
   );

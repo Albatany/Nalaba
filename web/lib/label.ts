@@ -33,6 +33,7 @@ export const ALAT: Record<string, string> = {
   pahami_target: "Memahami target",
   baca_produk: "Membaca produk",
   hitung_margin: "Menghitung margin",
+  hitung_margin_produk: "Menghitung margin",
   cari_pelanggar: "Mencari produk di bawah target",
   harga_minimum: "Mencari harga minimum",
   simulasi: "Mencoba strategi",

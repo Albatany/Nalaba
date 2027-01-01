@@ -92,7 +92,8 @@ export function LangkahUnggah({ sibuk, galat, onBerkas, onContoh }: Props) {
           <h3 className="text-sub">Yang terjadi dengan datamu</h3>
           <p className="mt-3 text-muted">
             Berkas dibaca di perangkat ini. Nama, telepon, dan alamat pembeli tidak pernah dikirim. Ringkasan per produk terhapus
-            dalam 48 jam. Angka ringkas dan kode SKU diproses layanan AI pihak ketiga: Google, NVIDIA, atau OpenRouter.
+            dalam 48 jam. Kalimat target dan angka ringkas tanpa nama produk diproses layanan AI pihak ketiga: Google, NVIDIA,
+            atau OpenRouter.
           </p>
         </div>
       </div>

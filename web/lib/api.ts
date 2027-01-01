@@ -38,11 +38,16 @@ async function kirim(jalur: string, opsi: RequestInit & { isi?: unknown } = {}):
 const json = async <T>(jalur: string, opsi?: Parameters<typeof kirim>[1]): Promise<T> => (await kirim(jalur, opsi)).json();
 
 export const api = {
-  toko: () => json<Toko>("/margins"),
+  /** Null berarti peramban ini memang belum punya toko. */
+  toko: async (): Promise<Toko | null> => {
+    const jawab = await kirim("/margins");
+    return jawab.status === 204 ? null : jawab.json();
+  },
   impor: (isi: S["ImportRequest"]) => json<Toko>("/import", { method: "POST", isi }),
   biaya: (produk: BiayaProduk[]) => json<Toko>("/products", { method: "PUT", isi: { produk } }),
   tarif: (isi: TarifRequest) => json<S["TarifResponse"]>("/fees", { method: "PUT", isi }),
   riwayat: () => json<Riwayat[]>("/history"),
+  run: (id: string) => json<Run>(`/runs/${id}`),
   putuskan: (id: string, keputusan: Keputusan) =>
     json<Run>(`/runs/${id}/decision`, { method: "POST", isi: { keputusan: [keputusan] } }),
   hapus: async () => void (await kirim("/session", { method: "DELETE" })),

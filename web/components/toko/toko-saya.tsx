@@ -136,12 +136,15 @@ export function TokoSaya() {
     try {
       ada = await api.toko();
       setToko(ada);
-      setTujuan(kalimat(ada.batas));
+      if (ada) setTujuan(kalimat(ada.batas));
+      // Usulan yang belum diputuskan tetap ada setelah halaman dimuat ulang.
+      if (ada?.run_id) api.run(ada.run_id).then(setRun, () => {});
     } catch (e) {
       if (!(e instanceof GalatApi && e.status === 401)) {
         setGalatMuat(pesan(e));
         return;
       }
+      setGalat(e.message);
     }
     if (param.get("contoh")) {
       if (ada && !ada.contoh) {

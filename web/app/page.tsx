@@ -380,8 +380,8 @@ function Ajakan() {
         </h2>
         <div className="flex flex-col items-start justify-center gap-5 p-8 md:p-10">
           <p className="max-w-[46ch] text-lg">
-            Data tokomu terhapus dalam 48 jam, atau kapan saja kamu mau. Hanya angka ringkas dan kode SKU yang diproses layanan
-            AI pihak ketiga, tidak pernah data pembeli.
+            Data tokomu terhapus dalam 48 jam, atau kapan saja kamu mau. Yang diproses layanan AI pihak ketiga hanya
+            angka ringkas tanpa nama produk, tidak pernah data pembeli.
           </p>
           <Button asChild size="lg">
             <Link href={TAUTAN_CONTOH}>Coba data contoh</Link>

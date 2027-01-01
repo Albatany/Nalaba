@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-dvh flex-col font-sans antialiased">
         <a
           href="#isi"
-          className="fixed top-2 left-2 z-60 -translate-y-20 rounded-kendali bg-ink px-5 py-3 font-bold text-paper focus-visible:translate-y-0"
+          className="sr-only z-60 rounded-kendali bg-ink font-bold text-paper focus-visible:not-sr-only focus-visible:fixed focus-visible:top-2 focus-visible:left-2 focus-visible:px-5 focus-visible:py-3"
         >
           Langsung ke isi
         </a>

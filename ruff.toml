@@ -4,7 +4,9 @@ src = ["api"]
 
 [lint]
 select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+# Lebar baris diatur pemformat. Yang tersisa hanya teks SQL, yang lebih mudah dibaca utuh.
+ignore = ["E501"]
 
 [lint.per-file-ignores]
-"api/tests/**" = ["S"]
+"api/tests/**" = ["S", "B905"]
 "sample-data/**" = ["S311"]

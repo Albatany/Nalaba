@@ -142,7 +142,7 @@ function Jejak({ jejak, berjalan, run }: { jejak: Langkah[]; berjalan: boolean; 
   );
 }
 
-const detik = (ms: number) => (ms < 1000 ? `${angka(ms)} md` : `${(ms / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} dtk`);
+const detik = (ms: number) => (ms < 1 ? "< 1 md" : ms < 1000 ? `${angka(ms)} md` : `${(ms / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} dtk`);
 
 type PropsUsulan = {
   run: Run;
@@ -267,7 +267,9 @@ function KartuUsulan({ usulan: u, targetBp, sibuk, terkunci, galat, onPutuskan }
         <dt className="text-muted">Harga jual</dt>
         <dd className="flex flex-wrap gap-x-3">
           <Perubahan dari={rupiah(u.harga_jual_lama)} ke={rupiah(u.harga_jual_baru)} />
-          <span className="text-muted">naik {persen(u.naik_bp)}</span>
+          <span className="text-muted">
+            {u.naik_bp < 0 ? "turun" : "naik"} {persen(Math.abs(u.naik_bp))}
+          </span>
         </dd>
         {u.harga_awal_baru !== u.harga_awal_lama && (
           <>
