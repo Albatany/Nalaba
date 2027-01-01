@@ -172,6 +172,4 @@ Nalaba dibuat oleh Muhammad Albar Al-Zaky, Muhammad Aziz Syah Dani, dan M.Farris
 | psycopg | LGPL 3.0 |
 | TeX Gyre Heros | GUST Font License, salinannya ada di `web/public/huruf` |
 
-Susunan beranda terinspirasi https://zirgg.web.id. Yang kami ambil hanya urutan bagiannya, tanpa menyalin teks, gambar, maupun kodenya.
-
-Kami memakai Claude Code untuk membantu pembuatan kode, rancangan, dan dokumentasi. Masalah yang dipilih, aturan hitungan, batas wewenang agen, dan keputusan akhirnya ditetapkan oleh tim.
+Created by Team "pasti final"
