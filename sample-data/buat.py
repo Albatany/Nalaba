@@ -10,7 +10,7 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 
@@ -19,12 +19,10 @@ PUBLIK = AKAR / "web" / "public"
 sys.path.insert(0, str(AKAR / "api"))
 
 from engine.margin import BIAYA_PROSES, TARIF_BAWAAN, hitung_margin  # noqa: E402
-from engine.teks import persen, rupiah  # noqa: E402
 from engine.usulan import buat_usulan, penjelasan_templat, simulasi  # noqa: E402
 from schemas import (  # noqa: E402
     Constraints,
     FeeRule,
-    Langkah,
     MarginResult,
     ProductRow,
     Proposal,
@@ -156,7 +154,14 @@ def baris_ekspor(nomor: str, waktu: datetime, isi: list[tuple[dict, int, int]], 
     return hasil
 
 
+def isi_lembar(wb: Workbook) -> list:
+    return [[[sel or None for sel in baris] for baris in ws.values] for ws in wb]
+
+
 def simpan(wb: Workbook, tujuan: Path) -> None:
+    # Berkas xlsx memuat jam pembuatannya. Isi yang sama tidak ditulis ulang supaya tidak tercatat berubah di git.
+    if tujuan.exists() and isi_lembar(load_workbook(tujuan)) == isi_lembar(wb):
+        return
     wb.properties.creator = "Nalaba"
     tujuan.parent.mkdir(parents=True, exist_ok=True)
     wb.save(tujuan)
@@ -277,47 +282,22 @@ def buat_panduan(produk_mentah: list[dict]) -> dict:
     margin = [hitung_margin(p, TARIF_BAWAAN, batas.target_margin_bp) for p in produk]
     bawah = [(p, m) for p, m in zip(produk, margin, strict=True) if m.status == "di_bawah_target"]
 
-    jejak = [
-        Langkah(
-            alat="pahami_target",
-            masukan="margin 15%, naik maksimal 10%",
-            hasil=f"Margin minimal {persen(batas.target_margin_bp)}, harga naik maksimal {persen(batas.maks_naik_bp)}",
-            durasi_ms=720,
-        ),
-        Langkah(
-            alat="cari_pelanggar",
-            masukan=f"{len(produk)} produk",
-            hasil=f"{len(bawah)} produk di bawah target: {', '.join(p.sku for p, _ in bawah)}",
-            durasi_ms=6,
-        ),
-    ]
+    # Jejak dan kalimatnya rekaman satu jalan agen sungguhan, angkanya tetap dihitung di sini.
+    rekaman = json.loads((AKAR / "sample-data" / "jejak-panduan.json").read_text(encoding="utf-8"))
     usulan = []
     for p, m in bawah:
         pembanding = [simulasi(p, TARIF_BAWAAN, batas, s) for s in ("kurangi_diskon", "naikkan_harga_awal")]
-        u = next(s for s in pembanding if s.memenuhi)
-        for s in pembanding[: pembanding.index(u) + 1]:
-            jejak.append(
-                Langkah(
-                    alat="simulasi",
-                    masukan=f"{p.sku}, {s.strategi.replace('_', ' ')}",
-                    hasil=s.alasan
-                    or f"{rupiah(s.harga_jual_baru)}, margin {persen(s.margin_bp_baru)}, memenuhi target",
-                    durasi_ms=3,
-                )
-            )
-        usulan.append(susun_usulan(p, m, u, pembanding))
-    jejak.append(
-        Langkah(alat="simpan_usulan", masukan=f"{len(usulan)} usulan", hasil="Menunggu persetujuanmu", durasi_ms=9)
-    )
+        u = susun_usulan(p, m, next(s for s in pembanding if s.memenuhi), pembanding)
+        usulan.append(u.model_copy(update={"alasan": rekaman["alasan"][p.sku]}))
     run = Run(
         id="panduan",
         status="menunggu",
         tujuan="margin 15%, naik maksimal 10%",
         batas=batas,
-        penjelasan_oleh="templat",
-        ringkasan=f"{len(usulan)} dari {len(produk)} produk di bawah target. Semuanya bisa diperbaiki dalam batasmu.",
-        jejak=jejak,
-        usulan=usulan,
+        penjelasan_oleh=rekaman["penjelasan_oleh"],
+        ringkasan=rekaman["ringkasan"],
+        jejak=rekaman["jejak"],
+        usulan=sorted(usulan, key=lambda u: u.margin_bp_lama),
         tanpa_usulan=[],
     )
     return {

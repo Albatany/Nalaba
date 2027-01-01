@@ -81,10 +81,7 @@ class ModelPatuh:
         return self._panggil(
             (
                 "simpan_usulan",
-                {
-                    "usulan": [{"kode": k, "alasan": self.alasan} for k in kode],
-                    "ringkasan": "Beberapa produk bisa diselamatkan dengan mengurangi diskon.",
-                },
+                {"usulan": [{"kode": k, "alasan": self.alasan} for k in kode]},
             )
         )
 
@@ -106,7 +103,8 @@ def pakai_model():
     """Ganti penyedia model untuk satu uji."""
 
     def ganti(*model):
-        app.dependency_overrides[penyedia_baru] = lambda: Penyedia(list(zip(("gemini", "nvidia", "openrouter"), model)))
+        daftar = [(nama, lambda m=m: m) for nama, m in zip(("gemini", "nvidia", "openrouter"), model)]
+        app.dependency_overrides[penyedia_baru] = lambda: Penyedia(daftar)
         return model[0]
 
     yield ganti

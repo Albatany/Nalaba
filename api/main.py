@@ -1,24 +1,21 @@
 """Rute API Nalaba. Semua rute berawalan /api karena rewrite Vercel mempertahankan awalannya."""
 
+import functools
 import hmac
 import json
 import logging
 import os
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 import psycopg
-from fastapi import Cookie, Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi import BackgroundTasks, Cookie, Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
-from langgraph.checkpoint.postgres import PostgresSaver
-from langgraph.types import Command
 
 from agent import keputusan as gerbang
-from agent.graf import Konteks, buat_graf
-from agent.penyedia import Penyedia, penyedia_bawaan
 from db import DatabaseBelumSiap, Koneksi, sambung
 from db import toko as tabel_toko
 from db import usulan as tabel_usulan
@@ -114,12 +111,34 @@ def sesi_aktif(sesi: Annotated[Sesi | None, Depends(sesi_boleh_kosong)]) -> Sesi
 SesiAktif = Annotated[Sesi, Depends(sesi_aktif)]
 
 
-def penyedia_baru() -> Penyedia:
+# LangGraph dan pustaka model butuh beberapa detik untuk dimuat, sedangkan kebanyakan rute tidak memakainya.
+# Karena itu keduanya diimpor saat agen dijalankan, dan dipanaskan di belakang layar sebelum itu.
+def penyedia_baru() -> Any:
+    from agent.penyedia import Penyedia, penyedia_bawaan
+
     return Penyedia(penyedia_bawaan())
 
 
+def _graf(simpanan: Koneksi) -> Any:
+    from langgraph.checkpoint.postgres import PostgresSaver
+
+    from agent.graf import buat_graf
+
+    return buat_graf(PostgresSaver(simpanan))
+
+
+@functools.cache
+def _panaskan_agen() -> None:
+    import agent.graf  # noqa: F401
+    from agent.penyedia import penyedia_bawaan
+
+    for _, buat in penyedia_bawaan()[:1]:
+        buat()
+
+
 @app.get("/api/health")
-def health(jawab: Response) -> dict:
+def health(jawab: Response, sesudahnya: BackgroundTasks) -> dict:
+    sesudahnya.add_task(_panaskan_agen)
     try:
         with sambung() as conn:
             conn.execute("SELECT 1")
@@ -131,8 +150,13 @@ def health(jawab: Response) -> dict:
 
 @app.post("/api/import")
 def impor(
-    isi: ImportRequest, jawab: Response, conn: Conn, lama: Annotated[Sesi | None, Depends(sesi_boleh_kosong)]
+    isi: ImportRequest,
+    jawab: Response,
+    sesudahnya: BackgroundTasks,
+    conn: Conn,
+    lama: Annotated[Sesi | None, Depends(sesi_boleh_kosong)],
 ) -> Toko:
+    sesudahnya.add_task(_panaskan_agen)
     token = tabel_toko.buat_sesi(conn, isi, lama)
     jawab.set_cookie(
         COOKIE,
@@ -191,7 +215,7 @@ def jalankan_agen(
     request: Request,
     conn: Conn,
     sesi: SesiAktif,
-    penyedia: Annotated[Penyedia, Depends(penyedia_baru)],
+    penyedia: Annotated[Any, Depends(penyedia_baru)],
 ) -> StreamingResponse:
     """Jalankan agen sampai titik persetujuan. Jejaknya dikirim bertahap sebagai server-sent events."""
     ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or request.client.host
@@ -200,11 +224,12 @@ def jalankan_agen(
     run_id = tabel_usulan.buat_run(conn, sesi.id, isi.tujuan, isi.batas or sesi.batas)
 
     def aliran() -> Iterator[str]:
+        from agent.graf import Konteks
+
         with sambung() as data, sambung() as simpanan:
             konteks = Konteks(data, sesi, penyedia, isi.tujuan, isi.batas)
             try:
-                graf = buat_graf(PostgresSaver(simpanan))
-                for langkah in graf.stream(
+                for langkah in _graf(simpanan).stream(
                     {"run_id": run_id}, _konfigurasi(run_id), context=konteks, stream_mode="custom", durability="exit"
                 ):
                     yield _sse("langkah", langkah)
@@ -237,6 +262,10 @@ def baca_run(run_id: UUID, conn: Conn, sesi: SesiAktif) -> Run:
 @app.post("/api/runs/{run_id}/decision")
 def putuskan(run_id: UUID, isi: KeputusanRequest, conn: Conn, sesi: SesiAktif) -> Run:
     """Kirim keputusan penjual, lalu lanjutkan agen dari titik ia berhenti."""
+    from langgraph.types import Command
+
+    from agent.graf import Konteks
+
     with conn.transaction():
         # Keputusan untuk jalan yang sama diproses satu per satu walau datang dari dua tab.
         conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (str(run_id),))
@@ -250,8 +279,7 @@ def putuskan(run_id: UUID, isi: KeputusanRequest, conn: Conn, sesi: SesiAktif) -
             for k in perlu
         ]
         with sambung() as simpanan:
-            graf = buat_graf(PostgresSaver(simpanan))
-            graf.invoke(
+            _graf(simpanan).invoke(
                 Command(resume=daftar), _konfigurasi(str(run_id)), context=Konteks(conn, sesi), durability="exit"
             )
         return _run_milik(conn, sesi, run_id)

@@ -755,6 +755,13 @@ export interface operations {
                     "application/json": components["schemas"]["Toko"];
                 };
             };
+            /** @description Peramban ini belum punya toko */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {

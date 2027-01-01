@@ -176,6 +176,15 @@ def test_model_tidak_boleh_menulis_angka(klien, toko, pakai_model, karangan):
     assert "Kurangi diskon dari Rp13.000 menjadi Rp12.600" in _usulan(run)["alasan"]
 
 
+def test_model_tidak_boleh_mengarang_penyebab(klien, toko, pakai_model):
+    # Hanya botol minum yang iklannya benar-benar boros.
+    karangan = "Belanja iklannya besar, dan diskonnya masih bisa dikurangi."
+    pakai_model(ModelPatuh(alasan=karangan))
+    run, _ = jalankan(klien)
+    assert [u["sku"] for u in run["usulan"] if u["alasan"] == karangan] == ["BTL-CST-01"]
+    assert "diskonnya 20% dari harga awal" in _usulan(run)["alasan"]
+
+
 def test_paling_banyak_lima_panggilan_model(klien, toko, pakai_model):
     class Cerewet(ModelPatuh):
         def invoke(self, pesan, **_):
@@ -188,6 +197,20 @@ def test_paling_banyak_lima_panggilan_model(klien, toko, pakai_model):
     run, _ = jalankan(klien)
     assert model.panggilan == BATAS_PANGGILAN == 5
     assert len(run["usulan"]) == 4  # sisanya diselesaikan kode
+
+
+def test_panggilan_terakhir_dipakai_menulis_alasan(klien, toko, pakai_model):
+    class Lambat(ModelPatuh):
+        def invoke(self, pesan, **_):
+            if "baca_produk" not in self.alat:
+                return super().invoke(pesan)
+            self.panggilan += 1
+            return self._panggil(("baca_produk", {"kode": ["P1"]}))
+
+    model = pakai_model(Lambat())
+    run, _ = jalankan(klien)
+    assert model.panggilan == BATAS_PANGGILAN
+    assert {u["alasan"] for u in run["usulan"]} == {model.alasan}
 
 
 def test_target_mustahil_dijelaskan(klien, toko, pakai_model):

@@ -11,7 +11,7 @@ from langgraph.runtime import Runtime
 from langgraph.types import Command, interrupt
 
 from agent import keputusan as gerbang
-from agent.alat import ALAT_MODEL, PERINTAH, Meja
+from agent.alat import ALAT_MODEL, PERINTAH, Meja, simpan_usulan
 from agent.penyedia import Penyedia, SemuaGagal
 from agent.target import pahami
 from db import Koneksi
@@ -38,6 +38,8 @@ class Konteks:
     meja: Meja | None = None
     pesan: list[BaseMessage] = field(default_factory=list)
     jejak: list[Langkah] = field(default_factory=list)
+    # Saat model mulai memilih, supaya durasi langkah ikut menghitung waktu berpikirnya.
+    mulai_model: float | None = None
 
 
 Jalan = Runtime[Konteks]
@@ -80,8 +82,11 @@ def cari_pelanggar(state: Keadaan, runtime: Jalan) -> Command[Literal["agen", "s
 
 def agen(state: Keadaan, runtime: Jalan) -> Command[Literal["alat", "simpan"]]:
     k = runtime.context
+    k.mulai_model = time.perf_counter()
+    # Pada jatah terakhir hanya ada alat simpan, supaya model sempat menulis alasannya. Sisanya dihitung kode.
+    boleh = [simpan_usulan] if k.penyedia.jatah_terakhir else ALAT_MODEL
     try:
-        jawab = k.penyedia.panggil(k.pesan, ALAT_MODEL)
+        jawab = k.penyedia.panggil(k.pesan, boleh)
     except SemuaGagal:
         return Command(goto="simpan")
     k.pesan.append(jawab)
@@ -91,18 +96,19 @@ def agen(state: Keadaan, runtime: Jalan) -> Command[Literal["alat", "simpan"]]:
 def alat(state: Keadaan, runtime: Jalan) -> Command[Literal["agen", "simpan"]]:
     k = runtime.context
     for panggilan in k.pesan[-1].tool_calls:
-        mulai = time.perf_counter()
+        mulai = k.mulai_model or time.perf_counter()
         jawab, masukan, hasil = k.meja.jalankan(panggilan["name"], panggilan["args"])
         k.pesan.append(ToolMessage(jawab, tool_call_id=panggilan["id"], name=panggilan["name"]))
         if hasil:
             _catat(runtime, mulai, panggilan["name"], masukan, hasil)
+            k.mulai_model = None
     return Command(goto="simpan" if k.meja.tersimpan else "agen")
 
 
 def simpan(state: Keadaan, runtime: Jalan) -> Command[Literal["tunggu_keputusan", "__end__"]]:
-    k, mulai = runtime.context, time.perf_counter()
+    k = runtime.context
+    mulai = k.mulai_model or time.perf_counter()
     usulan, tanpa = k.meja.susun()
-    oleh_model = k.meja.tersimpan and (k.meja.alasan or k.meja.ringkasan)
     _catat(
         runtime,
         mulai,
@@ -117,8 +123,8 @@ def simpan(state: Keadaan, runtime: Jalan) -> Command[Literal["tunggu_keputusan"
         usulan,
         tanpa,
         k.jejak,
-        k.meja.ringkasan or k.meja.ringkasan_templat(len(usulan), len(tanpa)),
-        k.penyedia.terakhir if oleh_model else "templat",
+        k.meja.ringkasan(len(usulan), len(tanpa)),
+        k.penyedia.terakhir if k.meja.alasan else "templat",
     )
     return Command(goto="tunggu_keputusan" if usulan else END)
 

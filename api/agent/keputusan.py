@@ -4,7 +4,7 @@ from db import Koneksi
 from db.toko import Sesi, baca_produk, baca_tarif
 from db.usulan import BelumDisetujui, ganti_harga, setujui, terapkan_usulan, tolak
 from engine.margin import BP, margin_bp, memenuhi_target, nilai_pada_harga
-from engine.teks import persen, rupiah
+from engine.teks import persen, persen_margin, rupiah
 from schemas import Keputusan, Proposal, Run
 
 
@@ -61,7 +61,7 @@ def hitung_ulang(conn: Koneksi, sesi: Sesi, run: Run, k: Keputusan) -> dict:
         "harga_jual_baru": harga,
         "naik_bp": margin_bp(harga - produk.harga_jual, produk.harga_jual),
         "margin_bp_baru": margin,
-        "alasan": f"Harga ini pilihanmu. Marginnya {persen(margin)}, "
+        "alasan": f"Harga ini pilihanmu. Marginnya {persen_margin(margin)}, "
         + ("sudah mencapai" if cukup else "masih di bawah")
         + f" target {persen(target)}.",
     }

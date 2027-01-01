@@ -1,0 +1,46 @@
+{
+ "penjelasan_oleh": "gemini",
+ "ringkasan": "2 produk bisa mencapai target dalam batasmu.",
+ "jejak": [
+  {
+   "alat": "pahami_target",
+   "masukan": "margin 15%, naik maksimal 10%",
+   "hasil": "Margin minimal 15%, harga naik maksimal 10%",
+   "durasi_ms": 3077
+  },
+  {
+   "alat": "hitung_margin",
+   "masukan": "5 produk",
+   "hasil": "5 dihitung",
+   "durasi_ms": 6
+  },
+  {
+   "alat": "cari_pelanggar",
+   "masukan": "target 15%",
+   "hasil": "2 produk: KOS-PLS-L, SRB-MTF-02",
+   "durasi_ms": 0
+  },
+  {
+   "alat": "simulasi",
+   "masukan": "naikkan harga awal: KOS-PLS-L",
+   "hasil": "KOS-PLS-L: Rp48.800, margin 15,05%, memenuhi target.",
+   "durasi_ms": 1850
+  },
+  {
+   "alat": "simulasi",
+   "masukan": "kurangi diskon: SRB-MTF-02",
+   "hasil": "SRB-MTF-02: Rp52.400, margin 15,12%, memenuhi target.",
+   "durasi_ms": 0
+  },
+  {
+   "alat": "simpan_usulan",
+   "masukan": "2 usulan",
+   "hasil": "Menunggu persetujuanmu",
+   "durasi_ms": 2299
+  }
+ ],
+ "alasan": {
+  "KOS-PLS-L": "Modalnya sudah memakan sebagian besar harga jual, jadi harganya perlu disesuaikan sedikit supaya ada sisa untuk laba.",
+  "SRB-MTF-02": "Diskonnya terlalu dalam untuk produk ini, dan sebagian masih bisa dikurangi agar labanya sesuai."
+ }
+}

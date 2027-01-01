@@ -1,5 +1,8 @@
 -- Idempoten. Dijalankan aplikasi sendiri pada permintaan pertama, lihat db/__init__.py.
 
+-- Sidik skema yang sudah terpasang, supaya proses baru tidak mengulang migrasi.
+CREATE TABLE IF NOT EXISTS skema (sidik text PRIMARY KEY);
+
 CREATE TABLE IF NOT EXISTS sessions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   token_hash bytea NOT NULL UNIQUE,

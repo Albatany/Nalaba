@@ -11,7 +11,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from engine.margin import BP, hitung_margin
-from engine.teks import persen, rupiah
+from engine.teks import persen, persen_margin, rupiah
 from engine.usulan import buat_usulan, penjelasan_templat
 from engine.usulan import simulasi as coba_strategi
 from schemas import Constraints, MarginResult, ProductRow, Proposal, Simulasi, Strategi, TanpaUsulan, Toko
@@ -56,7 +56,6 @@ class simpan_usulan(BaseModel):  # noqa: N801
     """Simpan usulan untuk produk yang simulasinya memenuhi target. Panggil sekali, di akhir."""
 
     usulan: list[SatuUsulan]
-    ringkasan: str = Field(description="Satu atau dua kalimat ringkasan untuk penjual, tanpa angka")
 
 
 ALAT_MODEL = [baca_produk, hitung_margin_produk, harga_minimum, simulasi, simpan_usulan]
@@ -70,22 +69,30 @@ diskon. Panggil beberapa alat sekaligus bila bisa.
 2. Bila ada yang gagal karena diskon_habis, coba naikkan_harga_awal untuk produk itu.
 3. Simpan semua yang memenuhi target dengan simpan_usulan, satu kali saja. Yang gagal di semua strategi tidak disimpan.
 
-Menulis alasan dan ringkasan:
-- Jangan menulis angka atau jumlah apa pun, termasuk dengan kata. Semua angka dihitung alat dan sudah ditampilkan aplikasi.
-- Satu kalimat per produk, bahasa Indonesia sehari-hari yang sopan, seperti rekan kerja yang menjelaskan ke pemilik toko.
-- Sebut dulu apa yang menekan marginnya, lalu mengapa langkah ini cukup. Jangan memakai kata "strategi" atau "kendala".
+Menulis alasan, satu kalimat per produk:
+- Bahasa Indonesia sehari-hari yang sopan, seperti rekan kerja yang menjelaskan ke pemilik toko.
+- Sebut penyebab yang tertulis untuk produk itu, lalu mengapa langkahnya cukup. Jangan menyebut penyebab lain.
+- Jangan menulis angka, jumlah, atau urutan apa pun, termasuk dengan kata. Semua angka sudah ditampilkan aplikasi.
 - Jangan berjanji penjualan akan naik.
-Contoh alasan: "Belanja iklannya besar untuk produk seharga ini, dan diskonnya masih bisa dikurangi tanpa menyentuh harga \
-awal." atau "Modalnya sudah memakan sebagian besar harga jual dan tidak ada diskon yang bisa dipangkas, jadi harga awalnya \
-perlu naik sedikit."
-Contoh ringkasan: "Sebagian besar produk cukup dikurangi diskonnya. Sisanya belum bisa mencapai target karena modalnya \
-terlalu dekat dengan harga jual." """
+
+Contoh gaya per penyebab, tulis ulang dengan kata-katamu sendiri:
+- modal: "Modalnya sudah memakan sebagian besar harga jual, jadi harganya perlu naik sedikit supaya ada sisa untuk laba."
+- diskon: "Diskonnya terlalu dalam untuk produk ini, dan sebagian masih bisa ditarik tanpa mengubah harga awal."
+- iklan: "Belanja iklannya berat untuk produk seharga ini, jadi diskonnya perlu dipangkas untuk menutupnya."
+- potongan tarif: "Potongan tarifnya memakan terlalu banyak laba, dan diskonnya masih punya ruang untuk dikurangi.\""""
 
 # Jumlah yang ditulis dengan kata juga angka, dan bisa keliru.
 ANGKA_KATA = re.compile(
-    r"\d|\b(satu produk|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|\w+ (belas|puluh|ratus|ribu|juta))\b",
+    r"\d|\b(satu produk|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|pertama|kedua|ketiga|"
+    r"\w+ (belas|puluh|ratus|ribu|juta))\b",
     re.IGNORECASE,
 )
+# Penyebab yang disebut model harus benar-benar penyebab menurut mesin hitung.
+SEBUTAN: dict[str, re.Pattern] = {
+    "iklan_boros": re.compile(r"iklan|promosi", re.IGNORECASE),
+    "hpp_tinggi": re.compile(r"modal|hpp|biaya produksi|harga pokok", re.IGNORECASE),
+    "potongan_tinggi": re.compile(r"potongan|tarif|ongkir|administrasi", re.IGNORECASE),
+}
 
 SEBAB = {
     "hpp_tinggi": "modal terlalu besar dibanding harga jual",
@@ -107,7 +114,6 @@ class Meja:
         self.pelanggar: dict[str, tuple[ProductRow, MarginResult]] = {f"P{i}": x for i, x in enumerate(bawah, 1)}
         self.dicoba: dict[str, dict[Strategi, Simulasi]] = {k: {} for k in self.pelanggar}
         self.alasan: dict[str, str] = {}
-        self.ringkasan: str | None = None
         self.tersimpan = False
 
     # ---------- untuk model ----------
@@ -182,17 +188,29 @@ class Meja:
             else:
                 baris.append(f"{k}: gagal, {s.penghalang}")
                 gagal.append(k)
-        lulus = len(pilihan) - len(gagal)
-        hasil = f"{lulus} dari {len(pilihan)} memenuhi target."
-        if gagal:
-            hasil += f" {self._sebut(gagal[:1])}: {self.dicoba[gagal[0]][a.strategi].alasan}"
-        return "\n".join(baris) or "Kode tidak dikenal.", f"{NAMA_STRATEGI[a.strategi]}: {self._sebut(pilihan)}", hasil
+        if len(pilihan) <= 2:
+            hasil = " ".join(f"{self._sebut([k])}: {self._ceritakan(self.dicoba[k][a.strategi])}" for k in pilihan)
+        else:
+            hasil = f"{len(pilihan) - len(gagal)} dari {len(pilihan)} memenuhi target."
+            if gagal:
+                hasil += f" {self._sebut(gagal[:1])}: {self.dicoba[gagal[0]][a.strategi].alasan}"
+        return (
+            "\n".join(baris) or "Kode tidak dikenal.",
+            f"{NAMA_STRATEGI[a.strategi]}: {self._sebut(pilihan)}",
+            hasil or "Kode tidak dikenal",
+        )
+
+    @staticmethod
+    def _ceritakan(s: Simulasi) -> str:
+        return s.alasan or f"{rupiah(s.harga_jual_baru)}, margin {persen_margin(s.margin_bp_baru)}, memenuhi target."
 
     def _simpan_usulan(self, a: simpan_usulan):
         for u in a.usulan:
-            if u.kode in self.pelanggar and (bersih := self._tanpa_angka(u.alasan)):
+            if u.kode not in self.pelanggar:
+                continue
+            bersih, sebab = self._tanpa_angka(u.alasan), self.pelanggar[u.kode][1].penyebab
+            if bersih and not any(pola.search(bersih) for x, pola in SEBUTAN.items() if x not in sebab):
                 self.alasan[u.kode] = bersih
-        self.ringkasan = self._tanpa_angka(a.ringkasan)
         self.tersimpan = True
         return "Tersimpan.", "", ""
 
@@ -251,7 +269,7 @@ class Meja:
             )
         return usulan, tanpa
 
-    def ringkasan_templat(self, usulan: int, tanpa: int) -> str:
+    def ringkasan(self, usulan: int, tanpa: int) -> str:
         if not usulan and not tanpa:
             return f"Semua produk yang bisa dihitung sudah mencapai target {persen(self.batas.target_margin_bp)}."
         bisa = f"{usulan} produk bisa mencapai target dalam batasmu." if usulan else ""

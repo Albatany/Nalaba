@@ -385,88 +385,47 @@
    "target_margin_bp": 1500,
    "maks_naik_bp": 1000
   },
-  "penjelasan_oleh": "templat",
-  "ringkasan": "2 dari 5 produk di bawah target. Semuanya bisa diperbaiki dalam batasmu.",
+  "penjelasan_oleh": "gemini",
+  "ringkasan": "2 produk bisa mencapai target dalam batasmu.",
   "jejak": [
    {
     "alat": "pahami_target",
     "masukan": "margin 15%, naik maksimal 10%",
     "hasil": "Margin minimal 15%, harga naik maksimal 10%",
-    "durasi_ms": 720
+    "durasi_ms": 3077
    },
    {
-    "alat": "cari_pelanggar",
+    "alat": "hitung_margin",
     "masukan": "5 produk",
-    "hasil": "2 produk di bawah target: SRB-MTF-02, KOS-PLS-L",
+    "hasil": "5 dihitung",
     "durasi_ms": 6
    },
    {
-    "alat": "simulasi",
-    "masukan": "SRB-MTF-02, kurangi diskon",
-    "hasil": "Rp52.400, margin 15,12%, memenuhi target",
-    "durasi_ms": 3
+    "alat": "cari_pelanggar",
+    "masukan": "target 15%",
+    "hasil": "2 produk: KOS-PLS-L, SRB-MTF-02",
+    "durasi_ms": 0
    },
    {
     "alat": "simulasi",
-    "masukan": "KOS-PLS-L, kurangi diskon",
-    "hasil": "Produk ini tidak sedang didiskon, sedangkan target butuh Rp48.800.",
-    "durasi_ms": 3
+    "masukan": "naikkan harga awal: KOS-PLS-L",
+    "hasil": "KOS-PLS-L: Rp48.800, margin 15,05%, memenuhi target.",
+    "durasi_ms": 1850
    },
    {
     "alat": "simulasi",
-    "masukan": "KOS-PLS-L, naikkan harga awal",
-    "hasil": "Rp48.800, margin 15,05%, memenuhi target",
-    "durasi_ms": 3
+    "masukan": "kurangi diskon: SRB-MTF-02",
+    "hasil": "SRB-MTF-02: Rp52.400, margin 15,12%, memenuhi target.",
+    "durasi_ms": 0
    },
    {
     "alat": "simpan_usulan",
     "masukan": "2 usulan",
     "hasil": "Menunggu persetujuanmu",
-    "durasi_ms": 9
+    "durasi_ms": 2299
    }
   ],
   "usulan": [
-   {
-    "id": "contoh-SRB-MTF-02",
-    "sku": "SRB-MTF-02",
-    "nama": "Sarung bantal motif, isi 2",
-    "harga_awal_lama": 65000,
-    "harga_jual_lama": 52000,
-    "harga_awal_baru": 65000,
-    "diskon_baru": 12600,
-    "harga_jual_baru": 52400,
-    "naik_bp": 77,
-    "margin_bp_lama": 1458,
-    "margin_bp_baru": 1512,
-    "alasan": "Margin 14,58%, terutama karena diskonnya 20% dari harga awal. Kurangi diskon dari Rp13.000 menjadi Rp12.600, sehingga margin menjadi 15,12%.",
-    "status": "menunggu",
-    "pembanding": [
-     {
-      "strategi": "kurangi_diskon",
-      "harga_awal_baru": 65000,
-      "diskon_baru": 12600,
-      "harga_jual_baru": 52400,
-      "naik_bp": 77,
-      "laba_baru": 7923,
-      "margin_bp_baru": 1512,
-      "memenuhi": true,
-      "penghalang": null,
-      "alasan": null
-     },
-     {
-      "strategi": "naikkan_harga_awal",
-      "harga_awal_baru": 65000,
-      "diskon_baru": 12600,
-      "harga_jual_baru": 52400,
-      "naik_bp": 77,
-      "laba_baru": 7923,
-      "margin_bp_baru": 1512,
-      "memenuhi": false,
-      "penghalang": "diskon_masih_ada",
-      "alasan": "Diskon masih Rp13.000. Kurangi diskon dulu, harga awal tidak perlu naik."
-     }
-    ]
-   },
    {
     "id": "contoh-KOS-PLS-L",
     "sku": "KOS-PLS-L",
@@ -479,7 +438,7 @@
     "naik_bp": 167,
     "margin_bp_lama": 1386,
     "margin_bp_baru": 1505,
-    "alasan": "Margin 13,86%, terutama karena HPP-nya 67,7% dari harga jual. Naikkan harga awal dari Rp48.000 menjadi Rp48.800, sehingga margin menjadi 15,05%.",
+    "alasan": "Modalnya sudah memakan sebagian besar harga jual, jadi harganya perlu disesuaikan sedikit supaya ada sisa untuk laba.",
     "status": "menunggu",
     "pembanding": [
      {
@@ -505,6 +464,47 @@
       "memenuhi": true,
       "penghalang": null,
       "alasan": null
+     }
+    ]
+   },
+   {
+    "id": "contoh-SRB-MTF-02",
+    "sku": "SRB-MTF-02",
+    "nama": "Sarung bantal motif, isi 2",
+    "harga_awal_lama": 65000,
+    "harga_jual_lama": 52000,
+    "harga_awal_baru": 65000,
+    "diskon_baru": 12600,
+    "harga_jual_baru": 52400,
+    "naik_bp": 77,
+    "margin_bp_lama": 1458,
+    "margin_bp_baru": 1512,
+    "alasan": "Diskonnya terlalu dalam untuk produk ini, dan sebagian masih bisa dikurangi agar labanya sesuai.",
+    "status": "menunggu",
+    "pembanding": [
+     {
+      "strategi": "kurangi_diskon",
+      "harga_awal_baru": 65000,
+      "diskon_baru": 12600,
+      "harga_jual_baru": 52400,
+      "naik_bp": 77,
+      "laba_baru": 7923,
+      "margin_bp_baru": 1512,
+      "memenuhi": true,
+      "penghalang": null,
+      "alasan": null
+     },
+     {
+      "strategi": "naikkan_harga_awal",
+      "harga_awal_baru": 65000,
+      "diskon_baru": 12600,
+      "harga_jual_baru": 52400,
+      "naik_bp": 77,
+      "laba_baru": 7923,
+      "margin_bp_baru": 1512,
+      "memenuhi": false,
+      "penghalang": "diskon_masih_ada",
+      "alasan": "Diskon masih Rp13.000. Kurangi diskon dulu, harga awal tidak perlu naik."
      }
     ]
    }

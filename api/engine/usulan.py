@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 
 from engine.margin import BIAYA_PROSES, BP, biaya_per_unit, harga_minimum, memenuhi_target, nilai_pada_harga
-from engine.teks import persen, rupiah
+from engine.teks import persen, persen_margin, rupiah
 from schemas import Constraints, FeeRule, MarginResult, Penghalang, ProductRow, Simulasi, Strategi
 
 KELIPATAN = 100
@@ -105,10 +105,10 @@ def penjelasan_templat(produk: ProductRow, hasil: MarginResult, usulan: Simulasi
         "hpp_tinggi": lambda: f"HPP-nya {persen(produk.hpp * BP // produk.harga_jual)} dari harga jual",
     }
     utama = next((sebab[s]() for s in sebab if s in hasil.penyebab), None)
-    awal = f"Margin {persen(hasil.margin_bp)}" + (f", terutama karena {utama}. " if utama else ". ")
+    awal = f"Margin {persen_margin(hasil.margin_bp)}" + (f", terutama karena {utama}. " if utama else ". ")
     if usulan.strategi == "kurangi_diskon":
         ubah = f"Kurangi diskon dari {rupiah(diskon)} menjadi {rupiah(usulan.diskon_baru)}"
     else:
         habis = "Diskon sudah tidak cukup, jadi n" if diskon else "N"
         ubah = f"{habis}aikkan harga awal dari {rupiah(produk.harga_awal)} menjadi {rupiah(usulan.harga_awal_baru)}"
-    return f"{awal}{ubah}, sehingga margin menjadi {persen(usulan.margin_bp_baru)}."
+    return f"{awal}{ubah}, sehingga margin menjadi {persen_margin(usulan.margin_bp_baru)}."
