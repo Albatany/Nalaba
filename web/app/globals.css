@@ -1,0 +1,319 @@
+@import "tailwindcss";
+
+/*
+ * Di Windows, nama "Helvetica" diam-diam dipetakan ke Arial, jadi huruf cadangan tidak akan pernah terpakai bila
+ * ditulis sesudahnya. local() hanya cocok dengan huruf yang benar-benar terpasang: Apple memakai Helvetica asli,
+ * perangkat lain memuat TeX Gyre Heros.
+ */
+@font-face {
+  font-family: "Nalaba";
+  font-weight: 400;
+  font-display: swap;
+  src:
+    local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"),
+    url("/huruf/nalaba-heros-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Nalaba";
+  font-weight: 700;
+  font-display: swap;
+  src:
+    local("Helvetica Neue Bold"), local("HelveticaNeue-Bold"), local("Helvetica Bold"), local("Helvetica-Bold"),
+    url("/huruf/nalaba-heros-700.woff2") format("woff2");
+}
+
+:root {
+  --sakura: #e94e77;
+  --rose: #d68189;
+  --taupe: #c6a49a;
+  --mint: #c6e5d9;
+  --cream: #f4ead5;
+  --paper: #fbf7ee;
+  --surface: #ffffff;
+  --ink: #3b2a31;
+  --muted: #6b565d;
+  --primary: #b92f59;
+  --primary-hover: #9e2249;
+  --on-primary: #ffffff;
+  --link: #b92f59;
+  --garis: #c6a49a;
+  --garis-isian: #9c7b72;
+  --sehat: #1f5e4b;
+  --sehat-latar: #c6e5d9;
+  --bawah: #b92f59;
+  --bawah-latar: #fbe3e9;
+  --belum: #6e5047;
+  --belum-latar: #f4ead5;
+  --tirai: rgb(59 42 49 / 0.45);
+  --bayang: 0 1px 2px rgb(59 42 49 / 0.06), 0 12px 32px -12px rgb(59 42 49 / 0.18);
+  --tinggi-header: 4rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mint: #1f362e;
+    --cream: #34272c;
+    --paper: #1e1518;
+    --surface: #2a1f23;
+    --ink: #f4ead5;
+    --muted: #cdb7b0;
+    --primary-hover: #c93a66;
+    --link: #f59ab1;
+    --garis: #5a464d;
+    --garis-isian: #8e737b;
+    --sehat: #c6e5d9;
+    --sehat-latar: #1f362e;
+    --bawah: #ffc2d0;
+    --bawah-latar: #4a2432;
+    --belum: #e6d2c6;
+    --belum-latar: #3e302b;
+    --tirai: rgb(10 6 8 / 0.65);
+    --bayang: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.55);
+  }
+}
+
+@theme inline {
+  --font-sans: "Nalaba", "Helvetica Neue", Helvetica, "TeX Gyre Heros", Arial, sans-serif;
+
+  --color-*: initial;
+  --color-sakura: var(--sakura);
+  --color-rose: var(--rose);
+  --color-taupe: var(--taupe);
+  --color-mint: var(--mint);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-link: var(--link);
+  --color-garis: var(--garis);
+  --color-garis-isian: var(--garis-isian);
+  --color-sehat: var(--sehat);
+  --color-sehat-latar: var(--sehat-latar);
+  --color-bawah: var(--bawah);
+  --color-bawah-latar: var(--bawah-latar);
+  --color-belum: var(--belum);
+  --color-belum-latar: var(--belum-latar);
+  --color-tirai: var(--tirai);
+
+  /* Sudut mengikuti logo: seperempat dari tinggi bendanya. */
+  --radius-kecil: 0.5rem;
+  --radius-kendali: 0.75rem;
+  --radius-panel: 1.25rem;
+  --shadow-angkat: var(--bayang);
+
+  --text-sampul: clamp(2.375rem, 1.35rem + 4.3vw, 4.25rem);
+  --text-sampul--line-height: 1.05;
+  --text-sampul--letter-spacing: -0.02em;
+  --text-bagian: clamp(1.75rem, 1.2rem + 2.1vw, 2.75rem);
+  --text-bagian--line-height: 1.12;
+  --text-bagian--letter-spacing: -0.015em;
+  --text-sub: 1.375rem;
+  --text-sub--line-height: 1.3;
+
+  /* Tata letak layar Toko saya mengikuti lebar wadahnya, supaya demo di Panduan memakai komponen yang sama. */
+  --container-tablet: 40rem;
+  --container-desktop: 64rem;
+
+  --ease-halus: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-masuk: masuk 240ms var(--ease-halus) both;
+  --animate-pudar-masuk: pudar 150ms var(--ease-halus) both;
+  --animate-pudar-keluar: pudar-keluar 150ms var(--ease-halus) both;
+  --animate-laci-masuk: laci 240ms var(--ease-halus) both;
+  --animate-laci-keluar: laci-keluar 150ms var(--ease-halus) both;
+  --animate-denyut: denyut 840ms var(--ease-halus) 1 both;
+  --animate-gambar: gambar 420ms var(--ease-halus) both;
+}
+
+@keyframes masuk {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+@keyframes pudar {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes laci {
+  from {
+    transform: translateX(100%);
+  }
+}
+/* Radix mengenali animasi keluar dari namanya yang berbeda. */
+@keyframes pudar-keluar {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes laci-keluar {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes denyut {
+  40% {
+    transform: scale(1.06);
+  }
+}
+/* Garis yang tergambar: dipakai logo dan centang, dengan pathLength="1". */
+@keyframes gambar {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes titik-muncul {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+    background: var(--paper);
+    overflow-x: clip;
+    scroll-padding-top: calc(var(--tinggi-header) + 1.5rem);
+    scrollbar-color: var(--taupe) transparent;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    overflow-x: clip;
+    color: var(--ink);
+    caret-color: var(--sakura);
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  a,
+  button,
+  input,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--bawah-latar);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@utility wadah {
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility tautan {
+  color: var(--link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Area sentuh minimal 44 px tanpa mengubah tampilan. */
+@utility sentuh {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+  }
+}
+
+@utility angka {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Logo di header tergambar sekali: garis dulu, lalu titik. */
+.logo-garis {
+  stroke-dasharray: 1;
+  animation: gambar 620ms var(--ease-halus) 100ms both;
+}
+.logo-titik {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: titik-muncul 420ms var(--ease-halus) 640ms both;
+}
+
+/* Perpindahan halaman dan langkah. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(kepala) {
+  animation: none;
+  z-index: 50;
+}
+::view-transition-old(kepala) {
+  display: none;
+}
+::view-transition-new(kepala) {
+  animation: none;
+}
+::view-transition-group(penanda-menu),
+::view-transition-group(penanda-langkah) {
+  z-index: 60;
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(.halaman) {
+  animation: pudar 150ms cubic-bezier(0.22, 1, 0.36, 1) reverse both;
+}
+::view-transition-new(.halaman) {
+  animation: masuk 420ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

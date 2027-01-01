@@ -1,0 +1,14 @@
+[
+  {"sku": "TAS-KNV-01", "nama": "Tas kanvas polos", "harga_awal": 55000, "harga_jual": 50400, "unit": 100, "pesanan": "100", "voucher_unit": 0, "retur_unit": 0, "hpp": 30000, "kemasan": 1500, "iklan_total": 300000, "biaya_retur_total": 0},
+  {"sku": "LLN-SRH-01", "nama": "Lilin aroma sereh", "harga_awal": 45000, "harga_jual": 42000, "unit": 140, "pesanan": "118", "voucher_unit": 0, "retur_unit": 0, "hpp": 17000, "kemasan": 2500, "iklan_total": 250000, "biaya_retur_total": 0},
+  {"sku": "SCR-STN-03", "nama": "Scrunchie satin, isi 3", "harga_awal": 25000, "harga_jual": 23500, "unit": 210, "pesanan": "150", "voucher_unit": 0, "retur_unit": 0, "hpp": 9000, "kemasan": 900, "iklan_total": 150000, "biaya_retur_total": 0},
+  {"sku": "TTK-RTN-06", "nama": "Tatakan gelas rotan, isi 6", "harga_awal": 78000, "harga_jual": 72000, "unit": 64, "pesanan": "58", "voucher_unit": 1000, "retur_unit": 0, "hpp": 36000, "kemasan": 3000, "iklan_total": 120000, "biaya_retur_total": 0},
+  {"sku": "CLM-KTN-01", "nama": "Celemek katun", "harga_awal": 69000, "harga_jual": 64000, "unit": 52, "pesanan": "45", "voucher_unit": 0, "retur_unit": 4, "hpp": 32000, "kemasan": 1800, "iklan_total": 96000, "biaya_retur_total": 60000},
+  {"sku": "KTK-BMB-01", "nama": "Kotak makan bambu", "harga_awal": 99000, "harga_jual": 94000, "unit": 48, "pesanan": "46", "voucher_unit": 0, "retur_unit": 0, "hpp": 56000, "kemasan": 4000, "iklan_total": 182400, "biaya_retur_total": 0},
+  {"sku": "BTL-CST-01", "nama": "Botol minum cetak nama", "harga_awal": 89000, "harga_jual": 79000, "unit": 60, "pesanan": "60", "voucher_unit": 0, "retur_unit": 0, "hpp": 38000, "kemasan": 3000, "iklan_total": 900000, "biaya_retur_total": 0},
+  {"sku": "GTG-RSN-01", "nama": "Gantungan kunci resin", "harga_awal": 11000, "harga_jual": 9500, "unit": 320, "pesanan": "256", "voucher_unit": 0, "retur_unit": 0, "hpp": 6600, "kemasan": 700, "iklan_total": 64000, "biaya_retur_total": 0},
+  {"sku": "SRB-MTF-02", "nama": "Sarung bantal motif, isi 2", "harga_awal": 65000, "harga_jual": 52000, "unit": 80, "pesanan": "73", "voucher_unit": 0, "retur_unit": 0, "hpp": 33000, "kemasan": 1500, "iklan_total": 120000, "biaya_retur_total": 0},
+  {"sku": "KOS-PLS-L", "nama": "Kaos polos, ukuran L", "harga_awal": 48000, "harga_jual": 48000, "unit": 90, "pesanan": "81", "voucher_unit": 0, "retur_unit": 0, "hpp": 32500, "kemasan": 1000, "iklan_total": 0, "biaya_retur_total": 0},
+  {"sku": "KRP-PSG-250", "nama": "Keripik pisang, 250 gram", "harga_awal": 24000, "harga_jual": 22500, "unit": 180, "pesanan": "112", "voucher_unit": 0, "retur_unit": 0, "hpp": 14200, "kemasan": 1700, "iklan_total": 90000, "biaya_retur_total": 0},
+  {"sku": "PCH-KNV-01", "nama": "Pouch kanvas serut", "harga_awal": 35000, "harga_jual": 32000, "unit": 76, "pesanan": "70", "voucher_unit": 0, "retur_unit": 0, "hpp": null, "kemasan": 900, "iklan_total": 76000, "biaya_retur_total": 0}
+]

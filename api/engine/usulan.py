@@ -4,7 +4,7 @@ from collections.abc import Sequence
 
 from engine.margin import BIAYA_PROSES, BP, biaya_per_unit, harga_minimum, memenuhi_target, nilai_pada_harga
 from engine.teks import persen, rupiah
-from schemas import Constraints, FeeRule, Penghalang, ProductRow, Simulasi, Strategi
+from schemas import Constraints, FeeRule, MarginResult, Penghalang, ProductRow, Simulasi, Strategi
 
 KELIPATAN = 100
 
@@ -92,3 +92,23 @@ def buat_usulan(
     if coba.penghalang != "diskon_habis":
         return coba
     return simulasi(produk, tarif, batas, "naikkan_harga_awal", biaya_proses)
+
+
+def penjelasan_templat(produk: ProductRow, hasil: MarginResult, usulan: Simulasi) -> str:
+    """Penjelasan dari kode, dipakai bila semua penyedia model gagal dan untuk data demo."""
+    unit = produk.unit - produk.retur_unit
+    diskon = produk.harga_awal - produk.harga_jual
+    sebab = {
+        "diskon_besar": lambda: f"diskonnya {persen(diskon * BP // produk.harga_awal)} dari harga awal",
+        "iklan_boros": lambda: f"iklannya {rupiah(produk.iklan_total // unit)} per unit",
+        "potongan_tinggi": lambda: "potongan tarifnya lebih dari 15% harga jual",
+        "hpp_tinggi": lambda: f"HPP-nya {persen(produk.hpp * BP // produk.harga_jual)} dari harga jual",
+    }
+    utama = next((sebab[s]() for s in sebab if s in hasil.penyebab), None)
+    awal = f"Margin {persen(hasil.margin_bp)}" + (f", terutama karena {utama}. " if utama else ". ")
+    if usulan.strategi == "kurangi_diskon":
+        ubah = f"Kurangi diskon dari {rupiah(diskon)} menjadi {rupiah(usulan.diskon_baru)}"
+    else:
+        habis = "Diskon sudah tidak cukup, jadi n" if diskon else "N"
+        ubah = f"{habis}aikkan harga awal dari {rupiah(produk.harga_awal)} menjadi {rupiah(usulan.harga_awal_baru)}"
+    return f"{awal}{ubah}, sehingga margin menjadi {persen(usulan.margin_bp_baru)}."
