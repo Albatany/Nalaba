@@ -4,6 +4,7 @@ import os
 
 import pytest
 
+from db.toko import cari_sesi
 from tests.conftest import CONTOH, ModelPatuh, jalankan
 
 
@@ -59,13 +60,16 @@ def test_sesi_a_tidak_bisa_membaca_sesi_b(klien, klien_lain, toko, pakai_model):
 
 
 def test_sesi_kedaluwarsa_ditolak(klien, toko, conn):
-    conn.execute("UPDATE sessions SET expires_at = now() - interval '1 second' WHERE contoh AND id = %s", (_id(conn),))
+    conn.execute(
+        "UPDATE sessions SET expires_at = now() - interval '1 second' WHERE contoh AND id = %s", (_id(conn, klien),)
+    )
     assert klien.get("/api/margins").status_code == 401
     assert klien.post("/api/runs", json={"tujuan": "margin 15%"}).status_code == 401
 
 
-def _id(conn):
-    return conn.execute("SELECT id FROM sessions ORDER BY created_at DESC LIMIT 1").fetchone()["id"]
+def _id(conn, klien):
+    # Database uji dipakai bersama satu tim, jadi sesi terbaru belum tentu milik uji ini.
+    return cari_sesi(conn, klien.cookies["nalaba_sesi"]).id
 
 
 def _jumlah(conn, sesi):
@@ -81,7 +85,7 @@ def test_hapus_data_membersihkan_semua_termasuk_checkpoint(klien, toko, conn, pa
     klien.post(
         f"/api/runs/{run['id']}/decision", json={"keputusan": [{"id": run["usulan"][0]["id"], "aksi": "setujui"}]}
     )
-    sesi = _id(conn)
+    sesi = _id(conn, klien)
     assert all(_jumlah(conn, sesi).values())
     cek = "SELECT count(*) n FROM checkpoints WHERE thread_id = %s"
     assert conn.execute(cek, (run["id"],)).fetchone()["n"] > 0
@@ -93,14 +97,14 @@ def test_hapus_data_membersihkan_semua_termasuk_checkpoint(klien, toko, conn, pa
 
 
 def test_impor_baru_menghapus_sesi_lama(klien, toko, conn):
-    lama = _id(conn)
+    lama = _id(conn, klien)
     klien.post("/api/import", json={"produk": CONTOH[:2]})
     assert conn.execute("SELECT count(*) n FROM sessions WHERE id = %s", (lama,)).fetchone()["n"] == 0
 
 
 def test_cleanup_butuh_rahasia_dan_hanya_menghapus_yang_kedaluwarsa(klien, klien_lain, toko, conn, monkeypatch):
     monkeypatch.setenv("CLEANUP_SECRET", "rahasia-uji")
-    usang = _id(conn)
+    usang = _id(conn, klien)
     klien_lain.post("/api/import", json={"produk": CONTOH[:1]})
     conn.execute("UPDATE sessions SET expires_at = now() - interval '1 minute' WHERE id = %s", (usang,))
 
