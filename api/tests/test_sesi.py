@@ -18,9 +18,14 @@ def test_impor_membuat_sesi_dengan_cookie_tertutup(klien):
     assert "secure" not in cookie  # http://localhost, sebagian peramban menolak Secure di sini
 
 
-def test_cookie_secure_di_vercel(klien, monkeypatch):
+def test_cookie_secure_kecuali_di_localhost(klien, monkeypatch):
+    def cookie(host):
+        return klien.post("/api/import", json={"produk": CONTOH}, headers={"host": host}).headers["set-cookie"].lower()
+
+    assert "secure" in cookie("nalaba.vercel.app")
+    # `vercel dev` mengisi VERCEL juga, padahal alamatnya http://localhost.
     monkeypatch.setenv("VERCEL", "1")
-    assert "secure" in klien.post("/api/import", json={"produk": CONTOH}).headers["set-cookie"].lower()
+    assert "secure" not in cookie("localhost:3000")
 
 
 def test_margin_sesudah_impor_sama_dengan_mesin_hitung(toko):

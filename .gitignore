@@ -29,3 +29,7 @@ aset/
 !web/public/*.csv
 !**/fixtures/*.xlsx
 !**/fixtures/*.csv
+
+# Dibuat `vercel build` dari requirements.txt. Bila ter-commit, isinya mengalahkan requirements.txt.
+api/pyproject.toml
+api/uv.lock

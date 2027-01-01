@@ -33,7 +33,9 @@ from schemas import (
     Toko,
 )
 
-if not os.getenv("VERCEL"):
+# `vercel dev` juga mengisi VERCEL, jadi yang dilihat VERCEL_ENV.
+LOKAL = os.getenv("VERCEL_ENV", "development") == "development"
+if LOKAL:
     from dotenv import load_dotenv
 
     akar = Path(__file__).resolve().parent.parent
@@ -151,6 +153,7 @@ def health(jawab: Response, sesudahnya: BackgroundTasks) -> dict:
 @app.post("/api/import")
 def impor(
     isi: ImportRequest,
+    request: Request,
     jawab: Response,
     sesudahnya: BackgroundTasks,
     conn: Conn,
@@ -166,7 +169,7 @@ def impor(
         httponly=True,
         samesite="lax",
         # Sebagian peramban menolak Secure di http://localhost.
-        secure=bool(os.getenv("VERCEL")),
+        secure=request.url.hostname not in ("localhost", "127.0.0.1"),
     )
     return tabel_toko.baca_toko(conn, tabel_toko.cari_sesi(conn, token))
 
@@ -235,7 +238,7 @@ def jalankan_agen(
                     yield _sse("langkah", langkah)
                 yield _sse("selesai", tabel_usulan.baca_run(data, sesi.id, run_id).model_dump(mode="json"))
             except Exception as e:  # noqa: BLE001
-                log.error("Agen berhenti: %s", type(e).__name__, exc_info=not os.getenv("VERCEL"))
+                log.error("Agen berhenti: %s", type(e).__name__, exc_info=LOKAL)
                 yield _sse(
                     "galat", {"pesan": "Agen berhenti di tengah jalan. Harga tokomu tidak berubah, coba jalankan lagi."}
                 )
