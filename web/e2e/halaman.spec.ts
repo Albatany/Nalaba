@@ -44,6 +44,8 @@ test("menu, tautan lompat, dan perpindahan halaman", async ({ page, viewport, br
 });
 
 test("demo Panduan berjalan, bisa dijeda, dan berpindah adegan", async ({ page }) => {
+  const panggilan: string[] = [];
+  page.on("request", (r) => r.url().includes("/api/") && panggilan.push(r.url()));
   await page.goto("/panduan");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await periksaTataLetak(page, "Panduan");
@@ -70,8 +72,24 @@ test("demo Panduan berjalan, bisa dijeda, dan berpindah adegan", async ({ page }
   await foto(page, "panduan");
   await expect(keterangan).toContainText(ADEGAN[6], { timeout: 15_000 });
   await expect(page.getByRole("button", { name: "Putar ulang" })).toBeVisible({ timeout: 15_000 });
+  expect(panggilan, "demo tidak memanggil API").toEqual([]);
   await page.getByRole("link", { name: "Coba sekarang" }).click();
   await expect(page.getByRole("heading", { name: /produk di bawah target/ })).toBeVisible();
+});
+
+test("demo tetap berjalan bila laporan hilang dan muncul datang sekaligus", async ({ page }) => {
+  await page.addInitScript(() => {
+    const Asli = window.IntersectionObserver;
+    window.IntersectionObserver = class extends Asli {
+      constructor(kabari: IntersectionObserverCallback, opsi?: IntersectionObserverInit) {
+        const usang = { isIntersecting: false } as IntersectionObserverEntry;
+        super((catatan, pengamat) => kabari([usang, ...catatan], pengamat), opsi);
+      }
+    };
+  });
+  await page.goto("/panduan");
+  await page.locator("[inert]").first().scrollIntoViewIfNeeded();
+  await expect(page.locator("p[aria-live=polite]")).toContainText(ADEGAN[1], { timeout: 15_000 });
 });
 
 test("gerak minimal: demo diam dengan sasaran disorot", async ({ page }) => {

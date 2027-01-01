@@ -17,6 +17,8 @@ export default defineConfig({
   outputDir: "./test-results",
   fullyParallel: true,
   timeout: 60_000,
+  // Banyak peramban berjalan bersamaan, jadi halaman bisa lebih lambat daripada pemakaian biasa.
+  expect: { timeout: 10_000 },
   reporter: [["list"]],
   use: { baseURL: "http://localhost:3000", locale: "id-ID", timezoneId: "Asia/Jakarta", screenshot: "only-on-failure" },
   projects: (["chromium", "webkit"] as const).flatMap((browserName) =>

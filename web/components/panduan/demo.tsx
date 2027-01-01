@@ -181,8 +181,9 @@ export function DemoPanduan() {
     let diLayar = false;
     const kabari = () => setTampak(diLayar && document.visibilityState === "visible");
     const pengamat = new IntersectionObserver(
-      ([e]) => {
-        diLayar = e.isIntersecting;
+      (catatan) => {
+        // Peramban bisa mengirim beberapa laporan sekaligus, dan yang berlaku hanya yang terakhir.
+        diLayar = catatan[catatan.length - 1].isIntersecting;
         kabari();
       },
       { threshold: AMBANG_TAMPAK },
