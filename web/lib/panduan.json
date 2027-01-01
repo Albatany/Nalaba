@@ -1,0 +1,514 @@
+{
+ "produk": [
+  {
+   "sku": "TAS-KNV-01",
+   "nama": "Tas kanvas polos",
+   "harga_awal": 55000,
+   "harga_jual": 50400,
+   "unit": 100,
+   "pesanan": "100",
+   "voucher_unit": 0,
+   "retur_unit": 0,
+   "hpp": 30000,
+   "kemasan": 1500,
+   "iklan_total": 300000,
+   "biaya_retur_total": 0
+  },
+  {
+   "sku": "LLN-SRH-01",
+   "nama": "Lilin aroma sereh",
+   "harga_awal": 45000,
+   "harga_jual": 42000,
+   "unit": 140,
+   "pesanan": "118",
+   "voucher_unit": 0,
+   "retur_unit": 0,
+   "hpp": 17000,
+   "kemasan": 2500,
+   "iklan_total": 250000,
+   "biaya_retur_total": 0
+  },
+  {
+   "sku": "SRB-MTF-02",
+   "nama": "Sarung bantal motif, isi 2",
+   "harga_awal": 65000,
+   "harga_jual": 52000,
+   "unit": 80,
+   "pesanan": "73",
+   "voucher_unit": 0,
+   "retur_unit": 0,
+   "hpp": 33000,
+   "kemasan": 1500,
+   "iklan_total": 120000,
+   "biaya_retur_total": 0
+  },
+  {
+   "sku": "KOS-PLS-L",
+   "nama": "Kaos polos, ukuran L",
+   "harga_awal": 48000,
+   "harga_jual": 48000,
+   "unit": 90,
+   "pesanan": "81",
+   "voucher_unit": 0,
+   "retur_unit": 0,
+   "hpp": 32500,
+   "kemasan": 1000,
+   "iklan_total": 0,
+   "biaya_retur_total": 0
+  },
+  {
+   "sku": "PCH-KNV-01",
+   "nama": "Pouch kanvas serut",
+   "harga_awal": 35000,
+   "harga_jual": 32000,
+   "unit": 76,
+   "pesanan": "70",
+   "voucher_unit": 0,
+   "retur_unit": 0,
+   "hpp": null,
+   "kemasan": 900,
+   "iklan_total": 76000,
+   "biaya_retur_total": 0
+  }
+ ],
+ "ringkasan": {
+  "baris": 612,
+  "pesanan": 540,
+  "pesananBatal": 14,
+  "dilewati": 0
+ },
+ "toko": {
+  "produk": [
+   {
+    "sku": "TAS-KNV-01",
+    "nama": "Tas kanvas polos",
+    "harga_awal": 55000,
+    "harga_jual": 50400,
+    "unit": 100,
+    "pesanan": "100",
+    "voucher_unit": 0,
+    "retur_unit": 0,
+    "hpp": 30000,
+    "kemasan": 1500,
+    "iklan_total": 300000,
+    "biaya_retur_total": 0
+   },
+   {
+    "sku": "LLN-SRH-01",
+    "nama": "Lilin aroma sereh",
+    "harga_awal": 45000,
+    "harga_jual": 42000,
+    "unit": 140,
+    "pesanan": "118",
+    "voucher_unit": 0,
+    "retur_unit": 0,
+    "hpp": 17000,
+    "kemasan": 2500,
+    "iklan_total": 250000,
+    "biaya_retur_total": 0
+   },
+   {
+    "sku": "SRB-MTF-02",
+    "nama": "Sarung bantal motif, isi 2",
+    "harga_awal": 65000,
+    "harga_jual": 52000,
+    "unit": 80,
+    "pesanan": "73",
+    "voucher_unit": 0,
+    "retur_unit": 0,
+    "hpp": 33000,
+    "kemasan": 1500,
+    "iklan_total": 120000,
+    "biaya_retur_total": 0
+   },
+   {
+    "sku": "KOS-PLS-L",
+    "nama": "Kaos polos, ukuran L",
+    "harga_awal": 48000,
+    "harga_jual": 48000,
+    "unit": 90,
+    "pesanan": "81",
+    "voucher_unit": 0,
+    "retur_unit": 0,
+    "hpp": 32500,
+    "kemasan": 1000,
+    "iklan_total": 0,
+    "biaya_retur_total": 0
+   },
+   {
+    "sku": "PCH-KNV-01",
+    "nama": "Pouch kanvas serut",
+    "harga_awal": 35000,
+    "harga_jual": 32000,
+    "unit": 76,
+    "pesanan": "70",
+    "voucher_unit": 0,
+    "retur_unit": 0,
+    "hpp": 14000,
+    "kemasan": 900,
+    "iklan_total": 76000,
+    "biaya_retur_total": 0
+   }
+  ],
+  "margin": [
+   {
+    "sku": "TAS-KNV-01",
+    "p": 50400,
+    "laba": 7594,
+    "margin_bp": 1507,
+    "penyebab": [],
+    "status": "sehat",
+    "alasan": null,
+    "harga_minimum": 50353,
+    "rincian": [
+     {
+      "nama": "Biaya administrasi",
+      "rp": 4032
+     },
+     {
+      "nama": "Gratis ongkir",
+      "rp": 3024
+     },
+     {
+      "nama": "HPP",
+      "rp": 30000
+     },
+     {
+      "nama": "Kemasan",
+      "rp": 1500
+     },
+     {
+      "nama": "Biaya proses pesanan",
+      "rp": 1250
+     },
+     {
+      "nama": "Iklan",
+      "rp": 3000
+     },
+     {
+      "nama": "Retur",
+      "rp": 0
+     }
+    ]
+   },
+   {
+    "sku": "LLN-SRH-01",
+    "p": 42000,
+    "laba": 13780,
+    "margin_bp": 3281,
+    "penyebab": [],
+    "status": "sehat",
+    "alasan": null,
+    "harga_minimum": 31465,
+    "rincian": [
+     {
+      "nama": "Biaya administrasi",
+      "rp": 3360
+     },
+     {
+      "nama": "Gratis ongkir",
+      "rp": 2520
+     },
+     {
+      "nama": "HPP",
+      "rp": 17000
+     },
+     {
+      "nama": "Kemasan",
+      "rp": 2500
+     },
+     {
+      "nama": "Biaya proses pesanan",
+      "rp": 1054
+     },
+     {
+      "nama": "Iklan",
+      "rp": 1786
+     },
+     {
+      "nama": "Retur",
+      "rp": 0
+     }
+    ]
+   },
+   {
+    "sku": "SRB-MTF-02",
+    "p": 52000,
+    "laba": 7579,
+    "margin_bp": 1458,
+    "penyebab": [
+     "hpp_tinggi",
+     "diskon_besar",
+     "harga_kurang"
+    ],
+    "status": "di_bawah_target",
+    "alasan": null,
+    "harga_minimum": 52312,
+    "rincian": [
+     {
+      "nama": "Biaya administrasi",
+      "rp": 4160
+     },
+     {
+      "nama": "Gratis ongkir",
+      "rp": 3120
+     },
+     {
+      "nama": "HPP",
+      "rp": 33000
+     },
+     {
+      "nama": "Kemasan",
+      "rp": 1500
+     },
+     {
+      "nama": "Biaya proses pesanan",
+      "rp": 1141
+     },
+     {
+      "nama": "Iklan",
+      "rp": 1500
+     },
+     {
+      "nama": "Retur",
+      "rp": 0
+     }
+    ]
+   },
+   {
+    "sku": "KOS-PLS-L",
+    "p": 48000,
+    "laba": 6655,
+    "margin_bp": 1386,
+    "penyebab": [
+     "hpp_tinggi",
+     "harga_kurang"
+    ],
+    "status": "di_bawah_target",
+    "alasan": null,
+    "harga_minimum": 48768,
+    "rincian": [
+     {
+      "nama": "Biaya administrasi",
+      "rp": 3840
+     },
+     {
+      "nama": "Gratis ongkir",
+      "rp": 2880
+     },
+     {
+      "nama": "HPP",
+      "rp": 32500
+     },
+     {
+      "nama": "Kemasan",
+      "rp": 1000
+     },
+     {
+      "nama": "Biaya proses pesanan",
+      "rp": 1125
+     },
+     {
+      "nama": "Iklan",
+      "rp": 0
+     },
+     {
+      "nama": "Retur",
+      "rp": 0
+     }
+    ]
+   },
+   {
+    "sku": "PCH-KNV-01",
+    "p": 32000,
+    "laba": 10468,
+    "margin_bp": 3271,
+    "penyebab": [],
+    "status": "sehat",
+    "alasan": null,
+    "harga_minimum": 24017,
+    "rincian": [
+     {
+      "nama": "Biaya administrasi",
+      "rp": 2560
+     },
+     {
+      "nama": "Gratis ongkir",
+      "rp": 1920
+     },
+     {
+      "nama": "HPP",
+      "rp": 14000
+     },
+     {
+      "nama": "Kemasan",
+      "rp": 900
+     },
+     {
+      "nama": "Biaya proses pesanan",
+      "rp": 1152
+     },
+     {
+      "nama": "Iklan",
+      "rp": 1000
+     },
+     {
+      "nama": "Retur",
+      "rp": 0
+     }
+    ]
+   }
+  ],
+  "tarif": [
+   {
+    "nama": "Biaya administrasi",
+    "tarif_bp": 800,
+    "batas_rp": null
+   },
+   {
+    "nama": "Gratis ongkir",
+    "tarif_bp": 600,
+    "batas_rp": null
+   }
+  ],
+  "biaya_proses": 1250,
+  "batas": {
+   "target_margin_bp": 1500,
+   "maks_naik_bp": 1000
+  }
+ },
+ "run": {
+  "id": "panduan",
+  "status": "menunggu",
+  "tujuan": "margin 15%, naik maksimal 10%",
+  "batas": {
+   "target_margin_bp": 1500,
+   "maks_naik_bp": 1000
+  },
+  "penjelasan_oleh": "templat",
+  "ringkasan": "2 dari 5 produk di bawah target. Semuanya bisa diperbaiki dalam batasmu.",
+  "jejak": [
+   {
+    "alat": "pahami_target",
+    "masukan": "margin 15%, naik maksimal 10%",
+    "hasil": "Margin minimal 15%, harga naik maksimal 10%",
+    "durasi_ms": 720
+   },
+   {
+    "alat": "cari_pelanggar",
+    "masukan": "5 produk",
+    "hasil": "2 produk di bawah target: SRB-MTF-02, KOS-PLS-L",
+    "durasi_ms": 6
+   },
+   {
+    "alat": "simulasi",
+    "masukan": "SRB-MTF-02, kurangi diskon",
+    "hasil": "Rp52.400, margin 15,12%, memenuhi target",
+    "durasi_ms": 3
+   },
+   {
+    "alat": "simulasi",
+    "masukan": "KOS-PLS-L, kurangi diskon",
+    "hasil": "Produk ini tidak sedang didiskon, sedangkan target butuh Rp48.800.",
+    "durasi_ms": 3
+   },
+   {
+    "alat": "simulasi",
+    "masukan": "KOS-PLS-L, naikkan harga awal",
+    "hasil": "Rp48.800, margin 15,05%, memenuhi target",
+    "durasi_ms": 3
+   },
+   {
+    "alat": "simpan_usulan",
+    "masukan": "2 usulan",
+    "hasil": "Menunggu persetujuanmu",
+    "durasi_ms": 9
+   }
+  ],
+  "usulan": [
+   {
+    "id": "contoh-SRB-MTF-02",
+    "sku": "SRB-MTF-02",
+    "nama": "Sarung bantal motif, isi 2",
+    "harga_awal_lama": 65000,
+    "harga_jual_lama": 52000,
+    "harga_awal_baru": 65000,
+    "diskon_baru": 12600,
+    "harga_jual_baru": 52400,
+    "naik_bp": 77,
+    "margin_bp_lama": 1458,
+    "margin_bp_baru": 1512,
+    "alasan": "Margin 14,58%, terutama karena diskonnya 20% dari harga awal. Kurangi diskon dari Rp13.000 menjadi Rp12.600, sehingga margin menjadi 15,12%.",
+    "status": "menunggu",
+    "pembanding": [
+     {
+      "strategi": "kurangi_diskon",
+      "harga_awal_baru": 65000,
+      "diskon_baru": 12600,
+      "harga_jual_baru": 52400,
+      "naik_bp": 77,
+      "laba_baru": 7923,
+      "margin_bp_baru": 1512,
+      "memenuhi": true,
+      "penghalang": null,
+      "alasan": null
+     },
+     {
+      "strategi": "naikkan_harga_awal",
+      "harga_awal_baru": 65000,
+      "diskon_baru": 12600,
+      "harga_jual_baru": 52400,
+      "naik_bp": 77,
+      "laba_baru": 7923,
+      "margin_bp_baru": 1512,
+      "memenuhi": false,
+      "penghalang": "diskon_masih_ada",
+      "alasan": "Diskon masih Rp13.000. Kurangi diskon dulu, harga awal tidak perlu naik."
+     }
+    ]
+   },
+   {
+    "id": "contoh-KOS-PLS-L",
+    "sku": "KOS-PLS-L",
+    "nama": "Kaos polos, ukuran L",
+    "harga_awal_lama": 48000,
+    "harga_jual_lama": 48000,
+    "harga_awal_baru": 48800,
+    "diskon_baru": 0,
+    "harga_jual_baru": 48800,
+    "naik_bp": 167,
+    "margin_bp_lama": 1386,
+    "margin_bp_baru": 1505,
+    "alasan": "Margin 13,86%, terutama karena HPP-nya 67,7% dari harga jual. Naikkan harga awal dari Rp48.000 menjadi Rp48.800, sehingga margin menjadi 15,05%.",
+    "status": "menunggu",
+    "pembanding": [
+     {
+      "strategi": "kurangi_diskon",
+      "harga_awal_baru": 48000,
+      "diskon_baru": 0,
+      "harga_jual_baru": 48000,
+      "naik_bp": 0,
+      "laba_baru": 6655,
+      "margin_bp_baru": 1386,
+      "memenuhi": false,
+      "penghalang": "diskon_habis",
+      "alasan": "Produk ini tidak sedang didiskon, sedangkan target butuh Rp48.800."
+     },
+     {
+      "strategi": "naikkan_harga_awal",
+      "harga_awal_baru": 48800,
+      "diskon_baru": 0,
+      "harga_jual_baru": 48800,
+      "naik_bp": 167,
+      "laba_baru": 7343,
+      "margin_bp_baru": 1505,
+      "memenuhi": true,
+      "penghalang": null,
+      "alasan": null
+     }
+    ]
+   }
+  ],
+  "tanpa_usulan": []
+ }
+}

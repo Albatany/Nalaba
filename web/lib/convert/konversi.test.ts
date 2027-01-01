@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import contoh from "../../../sample-data/produk-contoh.json";
-import { bacaAngka } from "./angka";
+import { bacaAngka, bacaPersen } from "./angka";
 import { bacaBerkas } from "./baca";
 import { kenaliLembar, type Sel } from "./kolom";
 import { konversi } from "./konversi";
@@ -74,6 +74,19 @@ describe("bacaAngka", () => {
   it.each(["", "-", "abc", "12 buah", null, undefined, "1.2.3", Number.NaN, "-500"])("%j bukan angka", (masukan) =>
     expect(bacaAngka(masukan)).toBeNull(),
   );
+});
+
+describe("bacaPersen", () => {
+  it.each([
+    ["8", 800],
+    ["6,5", 650],
+    ["6.5 %", 650],
+    ["12,25", 1225],
+    ["100", 10000],
+    ["0", 0],
+  ])("%j dibaca %d basis poin", (masukan, harapan) => expect(bacaPersen(masukan)).toBe(harapan));
+
+  it.each(["", "abc", "101", "-3", "6,555"])("%j ditolak", (masukan) => expect(bacaPersen(masukan)).toBeNull());
 });
 
 describe("kenaliLembar", () => {

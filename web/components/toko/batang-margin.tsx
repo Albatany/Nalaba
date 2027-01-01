@@ -1,10 +1,9 @@
 import { cn } from "cn";
-import type { CSSProperties } from "react";
 
 type Props = {
   bp: number;
   targetBp: number;
-  /** Margin pembanding, digambar sebagai lingkaran kosong di atas batang. */
+  /** Margin pembanding, sebelum atau sesudah perubahan, digambar sebagai lingkaran kosong. */
   pembandingBp?: number;
   /** Ujung kanan skala. Samakan antarbaris supaya panjang batangnya bisa dibandingkan. */
   maksBp?: number;
@@ -31,13 +30,16 @@ export function BatangMargin({ bp, targetBp, pembandingBp, maksBp, className }: 
       </div>
       {pembandingBp !== undefined && (
         <span
-          className="absolute top-1/2 size-4 -translate-1/2 rounded-full border-3 border-sakura bg-surface"
+          className={cn(
+            "absolute top-1/2 size-4 -translate-1/2 rounded-full border-3 bg-surface",
+            pembandingBp >= targetBp ? "border-sehat" : "border-sakura",
+          )}
           style={{ left: `${letak(pembandingBp) * 100}%` }}
         />
       )}
       <span
         className="absolute -inset-y-1.5 w-0.5 -translate-x-1/2 rounded-full bg-ink"
-        style={{ left: `${letak(targetBp) * 100}%` } as CSSProperties}
+        style={{ left: `${letak(targetBp) * 100}%` }}
       />
     </div>
   );

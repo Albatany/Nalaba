@@ -19,8 +19,19 @@ PUBLIK = AKAR / "web" / "public"
 sys.path.insert(0, str(AKAR / "api"))
 
 from engine.margin import BIAYA_PROSES, TARIF_BAWAAN, hitung_margin  # noqa: E402
+from engine.teks import persen, rupiah  # noqa: E402
 from engine.usulan import buat_usulan, penjelasan_templat, simulasi  # noqa: E402
-from schemas import Constraints, FeeRule, ProductRow, Proposal, TanpaUsulan  # noqa: E402
+from schemas import (  # noqa: E402
+    Constraints,
+    FeeRule,
+    Langkah,
+    MarginResult,
+    ProductRow,
+    Proposal,
+    Run,
+    Simulasi,
+    TanpaUsulan,
+)
 
 KOLOM = [
     "No. Pesanan", "Status Pesanan", "Status Pembatalan/ Pengembalian", "No. Resi", "Opsi Pengiriman",
@@ -93,16 +104,11 @@ def susun_pesanan(produk: list[dict]) -> list[list[tuple[dict, int, int]]]:
     ]
     for sku, sisa in antrean.items():
         p = menurut_sku[sku]
-        pesanan += [
-            [(p, jumlah, 1 if i < p["retur_unit"] else 0)]
-            for i, jumlah in enumerate(sisa)
-        ]
+        pesanan += [[(p, jumlah, 1 if i < p["retur_unit"] else 0)] for i, jumlah in enumerate(sisa)]
     return pesanan
 
 
-def baris_ekspor(
-    nomor: str, waktu: datetime, isi: list[tuple[dict, int, int]], batal: bool, acak
-) -> list[dict]:
+def baris_ekspor(nomor: str, waktu: datetime, isi: list[tuple[dict, int, int]], batal: bool, acak) -> list[dict]:
     total = sum(p["harga_jual"] * n for p, n, _ in isi)
     voucher = sum(p["voucher_unit"] * n for p, n, _ in isi)
     pembeli = acak.randint(1, 900)
@@ -115,14 +121,10 @@ def baris_ekspor(
             | {
                 "No. Pesanan": nomor,
                 "Status Pesanan": "Batal" if batal else "Selesai",
-                "Status Pembatalan/ Pengembalian": "Permintaan Disetujui"
-                if retur or batal
-                else "",
+                "Status Pembatalan/ Pengembalian": "Permintaan Disetujui" if retur or batal else "",
                 "Opsi Pengiriman": "Reguler (Cashless)",
                 "Waktu Pesanan Dibuat": f"{waktu:%Y-%m-%d %H:%M}",
-                "Waktu Pembayaran Dilakukan": ""
-                if batal
-                else f"{waktu + timedelta(minutes=6):%Y-%m-%d %H:%M}",
+                "Waktu Pembayaran Dilakukan": "" if batal else f"{waktu + timedelta(minutes=6):%Y-%m-%d %H:%M}",
                 "Metode Pembayaran": "ShopeePay",
                 "SKU Induk": p["sku"].rsplit("-", 1)[0],
                 "Nama Produk": nama,
@@ -148,9 +150,7 @@ def baris_ekspor(
                 "Alamat Pengiriman": "Alamat contoh, data sintetis",
                 "Kota/Kabupaten": "KOTA CONTOH",
                 "Provinsi": "PROVINSI CONTOH",
-                "Waktu Pesanan Selesai": ""
-                if batal
-                else f"{waktu + timedelta(days=5):%Y-%m-%d %H:%M}",
+                "Waktu Pesanan Selesai": "" if batal else f"{waktu + timedelta(days=5):%Y-%m-%d %H:%M}",
             }
         )
     return hasil
@@ -165,10 +165,7 @@ def simpan(wb: Workbook, tujuan: Path) -> None:
 def buat_ekspor(produk: list[dict]) -> Path:
     acak = random.Random(2027)
     pesanan = [(isi, False) for isi in susun_pesanan(produk)]
-    pesanan += [
-        ([(acak.choice(produk), acak.randint(1, 3), 0)], True)
-        for _ in range(JUMLAH_BATAL)
-    ]
+    pesanan += [([(acak.choice(produk), acak.randint(1, 3), 0)], True) for _ in range(JUMLAH_BATAL)]
     acak.shuffle(pesanan)
 
     wb = Workbook()
@@ -206,6 +203,25 @@ def buat_templat() -> None:
     simpan(wb, PUBLIK / "templat-nalaba.xlsx")
 
 
+def susun_usulan(p: ProductRow, m: MarginResult, u: Simulasi, pembanding: list[Simulasi]) -> Proposal:
+    return Proposal(
+        id=f"contoh-{p.sku}",
+        sku=p.sku,
+        nama=p.nama,
+        harga_awal_lama=p.harga_awal,
+        harga_jual_lama=p.harga_jual,
+        harga_awal_baru=u.harga_awal_baru,
+        diskon_baru=u.diskon_baru,
+        harga_jual_baru=u.harga_jual_baru,
+        naik_bp=u.naik_bp,
+        margin_bp_lama=m.margin_bp,
+        margin_bp_baru=u.margin_bp_baru,
+        alasan=penjelasan_templat(p, m, u),
+        status="menunggu",
+        pembanding=pembanding,
+    )
+
+
 def buat_demo(produk_mentah: list[dict]) -> dict:
     """Angka untuk Beranda dan Panduan. Semuanya dihitung mesin yang sama dengan aplikasi."""
     produk = [ProductRow(**p) for p in produk_mentah]
@@ -229,27 +245,8 @@ def buat_demo(produk_mentah: list[dict]) -> dict:
                     )
                 )
                 continue
-            usulan.append(
-                Proposal(
-                    id=f"contoh-{p.sku}",
-                    sku=p.sku,
-                    nama=p.nama,
-                    harga_awal_lama=p.harga_awal,
-                    harga_jual_lama=p.harga_jual,
-                    harga_awal_baru=u.harga_awal_baru,
-                    diskon_baru=u.diskon_baru,
-                    harga_jual_baru=u.harga_jual_baru,
-                    naik_bp=u.naik_bp,
-                    margin_bp_lama=m.margin_bp,
-                    margin_bp_baru=u.margin_bp_baru,
-                    alasan=penjelasan_templat(p, m, u),
-                    status="menunggu",
-                    pembanding=[
-                        simulasi(p, tarif, batas, s)
-                        for s in ("kurangi_diskon", "naikkan_harga_awal")
-                    ],
-                )
-            )
+            pembanding = [simulasi(p, tarif, batas, s) for s in ("kurangi_diskon", "naikkan_harga_awal")]
+            usulan.append(susun_usulan(p, m, u, pembanding))
         return {
             "tarif": [t.model_dump(mode="json") for t in tarif],
             "margin": [m.model_dump(mode="json") for m in margin],
@@ -267,15 +264,86 @@ def buat_demo(produk_mentah: list[dict]) -> dict:
     }
 
 
+# Lima produk untuk demo di halaman Panduan. HPP produk terakhir diisi di adegan kedua.
+SKU_PANDUAN = ["TAS-KNV-01", "LLN-SRH-01", "SRB-MTF-02", "KOS-PLS-L", "PCH-KNV-01"]
+HPP_PANDUAN = 14000
+
+
+def buat_panduan(produk_mentah: list[dict]) -> dict:
+    katalog = {p["sku"]: ProductRow(**p) for p in produk_mentah}
+    awal = [katalog[sku] for sku in SKU_PANDUAN]
+    batas = Constraints()
+    produk = [p if p.hpp is not None else p.model_copy(update={"hpp": HPP_PANDUAN}) for p in awal]
+    margin = [hitung_margin(p, TARIF_BAWAAN, batas.target_margin_bp) for p in produk]
+    bawah = [(p, m) for p, m in zip(produk, margin, strict=True) if m.status == "di_bawah_target"]
+
+    jejak = [
+        Langkah(
+            alat="pahami_target",
+            masukan="margin 15%, naik maksimal 10%",
+            hasil=f"Margin minimal {persen(batas.target_margin_bp)}, harga naik maksimal {persen(batas.maks_naik_bp)}",
+            durasi_ms=720,
+        ),
+        Langkah(
+            alat="cari_pelanggar",
+            masukan=f"{len(produk)} produk",
+            hasil=f"{len(bawah)} produk di bawah target: {', '.join(p.sku for p, _ in bawah)}",
+            durasi_ms=6,
+        ),
+    ]
+    usulan = []
+    for p, m in bawah:
+        pembanding = [simulasi(p, TARIF_BAWAAN, batas, s) for s in ("kurangi_diskon", "naikkan_harga_awal")]
+        u = next(s for s in pembanding if s.memenuhi)
+        for s in pembanding[: pembanding.index(u) + 1]:
+            jejak.append(
+                Langkah(
+                    alat="simulasi",
+                    masukan=f"{p.sku}, {s.strategi.replace('_', ' ')}",
+                    hasil=s.alasan
+                    or f"{rupiah(s.harga_jual_baru)}, margin {persen(s.margin_bp_baru)}, memenuhi target",
+                    durasi_ms=3,
+                )
+            )
+        usulan.append(susun_usulan(p, m, u, pembanding))
+    jejak.append(
+        Langkah(alat="simpan_usulan", masukan=f"{len(usulan)} usulan", hasil="Menunggu persetujuanmu", durasi_ms=9)
+    )
+    run = Run(
+        id="panduan",
+        status="menunggu",
+        tujuan="margin 15%, naik maksimal 10%",
+        batas=batas,
+        penjelasan_oleh="templat",
+        ringkasan=f"{len(usulan)} dari {len(produk)} produk di bawah target. Semuanya bisa diperbaiki dalam batasmu.",
+        jejak=jejak,
+        usulan=usulan,
+        tanpa_usulan=[],
+    )
+    return {
+        "produk": [p.model_dump(mode="json") for p in awal],
+        "ringkasan": {"baris": 612, "pesanan": 540, "pesananBatal": 14, "dilewati": 0},
+        "toko": {
+            "produk": [p.model_dump(mode="json") for p in produk],
+            "margin": [m.model_dump(mode="json") for m in margin],
+            "tarif": [t.model_dump(mode="json") for t in TARIF_BAWAAN],
+            "biaya_proses": BIAYA_PROSES,
+            "batas": batas.model_dump(mode="json"),
+        },
+        "run": run.model_dump(mode="json"),
+    }
+
+
+def berkas_web(produk: list[dict]) -> dict[str, object]:
+    """Data yang ikut dibundel di web: produk contoh, angka Beranda, dan demo Panduan."""
+    return {"contoh.json": produk, "demo.json": buat_demo(produk), "panduan.json": buat_panduan(produk)}
+
+
 if __name__ == "__main__":
-    produk = json.loads(
-        (AKAR / "sample-data" / "produk-contoh.json").read_text(encoding="utf-8")
-    )
-    ekspor = buat_ekspor(produk)
-    shutil.copyfile(ekspor, PUBLIK / "contoh-ekspor-shopee.xlsx")
+    produk = json.loads((AKAR / "sample-data" / "produk-contoh.json").read_text(encoding="utf-8"))
+    shutil.copyfile(buat_ekspor(produk), PUBLIK / "contoh-ekspor-shopee.xlsx")
     buat_templat()
-    demo = json.dumps(buat_demo(produk), ensure_ascii=False, indent=1)
-    (AKAR / "web" / "lib" / "demo.json").write_text(
-        demo + "\n", encoding="utf-8", newline="\n"
-    )
-    print("selesai:", ekspor.name, "templat-nalaba.xlsx demo.json")
+    for nama, isi in berkas_web(produk).items():
+        teks = json.dumps(isi, ensure_ascii=False, indent=1) + "\n"
+        (AKAR / "web" / "lib" / nama).write_text(teks, encoding="utf-8", newline="\n")
+    print("selesai")

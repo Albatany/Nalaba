@@ -180,7 +180,7 @@ export interface components {
             /** Unit */
             unit: number;
             /** Pesanan */
-            pesanan: string;
+            pesanan: number | string;
             /**
              * Voucher Unit
              * @default 0

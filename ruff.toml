@@ -1,8 +1,10 @@
 line-length = 120
 target-version = "py312"
+src = ["api"]
 
 [lint]
 select = ["E", "F", "I", "B", "UP", "S", "SIM"]
 
 [lint.per-file-ignores]
-"tests/**" = ["S"]
+"api/tests/**" = ["S"]
+"sample-data/**" = ["S311"]

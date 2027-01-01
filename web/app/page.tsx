@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, CornerDownRight } from "lucide-react";
+import { ChevronDown, CornerDownRight } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
@@ -7,6 +7,7 @@ import { REPOSITORI } from "@/components/kerangka/footer";
 import { Halaman } from "@/components/kerangka/halaman";
 import { TAUTAN_CONTOH } from "@/components/kerangka/header";
 import { BatangMargin } from "@/components/toko/batang-margin";
+import { Perubahan } from "@/components/toko/perubahan";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -269,13 +270,7 @@ function ContohHasil() {
           >
             <div>
               <p className="font-bold">{u.nama}</p>
-              <p className="angka flex items-center gap-2 text-muted">
-                <span className="sr-only">Harga dari</span>
-                {rupiah(u.harga_jual_lama)}
-                <ArrowRight aria-hidden="true" className="size-4" />
-                <span className="sr-only">menjadi</span>
-                <span className="text-ink">{rupiah(u.harga_jual_baru)}</span>
-              </p>
+              <Perubahan dari={rupiah(u.harga_jual_lama)} ke={rupiah(u.harga_jual_baru)} />
             </div>
             <BatangMargin bp={u.margin_bp_baru} pembandingBp={u.margin_bp_lama} targetBp={target} maksBp={2000} className="my-2" />
             <p className="angka flex items-baseline gap-3 md:justify-end">

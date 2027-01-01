@@ -9,3 +9,11 @@ export function bacaAngka(nilai: unknown): number | null {
   if (!cocok || (cocok[2] && cocok[2] === cocok[3])) return null;
   return Math.round(Number(`${cocok[1].replace(/[.,]/g, "")}.${cocok[4] ?? 0}`));
 }
+
+/** Persen menjadi basis poin. "6,5", "6.5", dan "6,5%" semuanya 650. */
+export function bacaPersen(teks: string): number | null {
+  const cocok = /^(\d{1,3})(?:[.,](\d{1,2}))?\s*%?$/.exec(teks.trim());
+  if (!cocok) return null;
+  const bp = Number(cocok[1]) * 100 + Number((cocok[2] ?? "").padEnd(2, "0"));
+  return bp <= 10_000 ? bp : null;
+}
