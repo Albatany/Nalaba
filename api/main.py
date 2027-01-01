@@ -19,7 +19,7 @@ from agent import keputusan as gerbang
 from db import DatabaseBelumSiap, Koneksi, sambung
 from db import toko as tabel_toko
 from db import usulan as tabel_usulan
-from db.toko import BatasJalan, Sesi
+from db.toko import LewatBatas, Sesi
 from schemas import (
     BiayaRequest,
     DampakTarif,
@@ -49,7 +49,8 @@ app = FastAPI(
     title="Nalaba",
     version="1.0.0",
     openapi_url="/api/openapi.json",
-    docs_url="/api/docs",
+    # Halaman ini memuat skrip dari CDN, jadi tidak ditayangkan di domain aplikasi.
+    docs_url="/api/docs" if LOKAL else None,
     redoc_url=None,
     separate_input_output_schemas=False,
 )
@@ -74,8 +75,8 @@ def _galat_database(_: Request, e: psycopg.Error):
     return JSONResponse({"detail": "Database sedang bermasalah. Coba lagi sebentar lagi."}, 503)
 
 
-@app.exception_handler(BatasJalan)
-def _batas_jalan(_: Request, e: BatasJalan):
+@app.exception_handler(LewatBatas)
+def _lewat_batas(_: Request, e: LewatBatas):
     return JSONResponse({"detail": str(e)}, 429)
 
 
@@ -111,6 +112,11 @@ def sesi_aktif(sesi: Annotated[Sesi | None, Depends(sesi_boleh_kosong)]) -> Sesi
 
 
 SesiAktif = Annotated[Sesi, Depends(sesi_aktif)]
+
+
+def _ip(request: Request) -> str:
+    # Vercel menimpa header ini dengan alamat pengunjung, jadi isinya tidak bisa dipalsukan.
+    return request.headers.get("x-forwarded-for", "").split(",")[0].strip() or request.client.host
 
 
 # LangGraph dan pustaka model butuh beberapa detik untuk dimuat, sedangkan kebanyakan rute tidak memakainya.
@@ -159,6 +165,7 @@ def impor(
     conn: Conn,
     lama: Annotated[Sesi | None, Depends(sesi_boleh_kosong)],
 ) -> Toko:
+    tabel_toko.hitung_impor(conn, _ip(request))
     sesudahnya.add_task(_panaskan_agen)
     token = tabel_toko.buat_sesi(conn, isi, lama)
     jawab.set_cookie(
@@ -221,8 +228,7 @@ def jalankan_agen(
     penyedia: Annotated[Any, Depends(penyedia_baru)],
 ) -> StreamingResponse:
     """Jalankan agen sampai titik persetujuan. Jejaknya dikirim bertahap sebagai server-sent events."""
-    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or request.client.host
-    tabel_toko.hitung_jalan(conn, sesi, ip)
+    tabel_toko.hitung_jalan(conn, sesi, _ip(request))
     tabel_toko.batalkan_usulan(conn, sesi.id)
     run_id = tabel_usulan.buat_run(conn, sesi.id, isi.tujuan, isi.batas or sesi.batas)
 

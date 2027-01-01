@@ -15,10 +15,11 @@ from schemas import BiayaProduk, Constraints, FeeRule, ImportRequest, ProductRow
 
 UMUR_DETIK = 48 * 3600
 BATAS_JALAN = 10
+BATAS_IMPOR = 60
 
 
-class BatasJalan(Exception):
-    pass
+class LewatBatas(Exception):
+    """Pesannya ditampilkan ke penjual."""
 
 
 @dataclass(frozen=True)
@@ -182,16 +183,26 @@ def batalkan_usulan(conn: Koneksi, sesi: UUID) -> int:
     ).rowcount
 
 
+def _batasi(conn: Koneksi, kunci: str, batas: int, apa: str) -> None:
+    jumlah = conn.execute(
+        """INSERT INTO rate_limit (kunci, jam) VALUES (%s, date_trunc('hour', now()))
+           ON CONFLICT (kunci, jam) DO UPDATE SET jumlah = rate_limit.jumlah + 1 RETURNING jumlah""",
+        (_sidik(kunci),),
+    ).fetchone()["jumlah"]
+    if jumlah > batas:
+        raise LewatBatas(f"Batas {batas} {apa} per jam sudah tercapai. Coba lagi di awal jam berikutnya.")
+
+
+def _kunci_ip(ip: str) -> str:
+    """IP disimpan sebagai sidik bergaram, bukan apa adanya."""
+    return f"{os.getenv('CLEANUP_SECRET', '')}:{ip}"
+
+
 def hitung_jalan(conn: Koneksi, sesi: Sesi, ip: str) -> None:
-    """Batasi jalan agen per jam, per sesi dan per IP. IP disimpan sebagai sidik bergaram, bukan apa adanya."""
-    garam = os.getenv("CLEANUP_SECRET", "")
-    for kunci in (f"sesi:{sesi.id}", f"ip:{garam}:{ip}"):
-        jumlah = conn.execute(
-            """INSERT INTO rate_limit (kunci, jam) VALUES (%s, date_trunc('hour', now()))
-               ON CONFLICT (kunci, jam) DO UPDATE SET jumlah = rate_limit.jumlah + 1 RETURNING jumlah""",
-            (_sidik(kunci),),
-        ).fetchone()["jumlah"]
-        if jumlah > BATAS_JALAN:
-            raise BatasJalan(
-                f"Batas {BATAS_JALAN} jalan agen per jam sudah tercapai. Coba lagi di awal jam berikutnya."
-            )
+    _batasi(conn, f"sesi:{sesi.id}", BATAS_JALAN, "jalan agen")
+    _batasi(conn, f"ip:{_kunci_ip(ip)}", BATAS_JALAN, "jalan agen")
+
+
+def hitung_impor(conn: Koneksi, ip: str) -> None:
+    """Menjaga ruang database. Longgar, karena satu jaringan bisa dipakai banyak orang."""
+    _batasi(conn, f"impor:{_kunci_ip(ip)}", BATAS_IMPOR, "unggahan")

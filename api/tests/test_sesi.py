@@ -148,3 +148,17 @@ def test_database_tidak_siap_dijelaskan(klien, monkeypatch):
 def test_galat_validasi_berbahasa_indonesia(klien):
     detail = klien.post("/api/import", json={"produk": [{**CONTOH[0], "harga_jual": -5}]}).json()["detail"]
     assert isinstance(detail, str) and "harga_jual" in detail
+
+
+def test_impor_dibatasi_per_ip(klien, monkeypatch):
+    monkeypatch.setattr("db.toko.BATAS_IMPOR", 2)
+    kirim = [klien.post("/api/import", json={"produk": CONTOH[:1]}) for _ in range(3)]
+    assert [j.status_code for j in kirim] == [200, 200, 429]
+    assert "2 unggahan per jam" in kirim[-1].json()["detail"]
+
+
+def test_isi_bukan_json_ditolak(klien):
+    """Formulir dari situs lain hanya bisa mengirim teks biasa, jadi tidak boleh diterima sebagai JSON."""
+    isi = '{"produk": [{"sku": "A", "nama": "A", "harga_awal": 1, "harga_jual": 1, "unit": 1, "pesanan": 1}]}'
+    jawab = klien.post("/api/import", content=isi, headers={"content-type": "text/plain"})
+    assert jawab.status_code == 422 and "set-cookie" not in jawab.headers

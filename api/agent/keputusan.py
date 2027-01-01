@@ -25,7 +25,11 @@ def periksa(run: Run, daftar: list[Keputusan]) -> list[Keputusan]:
         if u.status == "menunggu":
             perlu.append(k)
         elif u.status == "batal":
-            raise KeputusanDitolak(409, "Usulan ini dibatalkan karena datanya berubah. Jalankan agen lagi.")
+            raise KeputusanDitolak(
+                409,
+                "Usulan ini sudah batal, karena datanya berubah atau ada usulan yang lebih baru. "
+                "Muat ulang halaman, lalu jalankan agen lagi bila perlu.",
+            )
         elif not _sama(k, u):
             raise KeputusanDitolak(409, f"Usulan ini sudah {u.status}.")
     return perlu

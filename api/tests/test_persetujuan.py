@@ -1,11 +1,13 @@
 """Gerbang persetujuan: tanpa keputusan penjual tidak ada harga yang berubah."""
 
 from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 import pytest
 
-from agent.penyedia import BATAS_PANGGILAN
+from agent.penyedia import BATAS_PANGGILAN, Penyedia
 from db.usulan import BelumDisetujui, terapkan_usulan
+from main import app, penyedia_baru
 from tests.conftest import CONTOH, ModelPatuh, ModelRusak, jalankan
 
 SRB = "SRB-MTF-02"
@@ -117,7 +119,7 @@ def test_perubahan_tarif_membatalkan_usulan(klien, toko, run):
     assert jawab["usulan_batal"] == len(run["usulan"])
     assert {u["status"] for u in klien.get(f"/api/runs/{run['id']}").json()["usulan"]} == {"batal"}
     tolak = putuskan(klien, run, "setujui")
-    assert tolak.status_code == 409 and "Jalankan agen lagi" in tolak.json()["detail"]
+    assert tolak.status_code == 409 and "jalankan agen lagi" in tolak.json()["detail"]
     assert harga(klien) == (65000, 52000)
 
 
@@ -131,6 +133,27 @@ def test_jalan_baru_membatalkan_usulan_lama(klien, run):
     baru, _ = jalankan(klien)
     assert putuskan(klien, run, "setujui").status_code == 409
     assert status(putuskan(klien, baru, "setujui").json()) == "diterapkan"
+
+
+def test_dua_jalan_bersamaan_menyisakan_satu_yang_menunggu(klien, toko, pakai_model):
+    bareng = Barrier(2, timeout=20)
+
+    class Serempak(ModelPatuh):
+        def invoke(self, pesan, **_):
+            if "pahami_target" in self.alat:
+                bareng.wait()
+            return super().invoke(pesan)
+
+    def penyedia():
+        model = Serempak()
+        return Penyedia([("gemini", lambda: model)])
+
+    app.dependency_overrides[penyedia_baru] = penyedia
+    with ThreadPoolExecutor(2) as kolam:
+        janji = [kolam.submit(jalankan, klien) for _ in range(2)]
+        hasil = [j.result()[0] for j in janji]
+    sekarang = [klien.get(f"/api/runs/{r['id']}").json()["status"] for r in hasil]
+    assert sorted(sekarang) == ["batal", "menunggu"]
 
 
 def test_semua_penyedia_gagal_tetap_menghasilkan_usulan(klien, toko, pakai_model):

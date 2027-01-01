@@ -41,7 +41,7 @@ def klien(_butuh_database, conn, request):
 
 @pytest.fixture
 def klien_lain(_butuh_database):
-    yield from _klien("uji-lain")
+    yield from _klien(f"uji-lain-{os.getpid()}")
 
 
 @pytest.fixture

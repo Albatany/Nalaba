@@ -5,6 +5,7 @@ from uuid import UUID
 from psycopg.types.json import Jsonb
 
 from db import Koneksi
+from db.toko import batalkan_usulan
 from schemas import Constraints, Langkah, Proposal, Riwayat, Run, TanpaUsulan
 
 KOLOM_USULAN = (
@@ -44,6 +45,9 @@ def simpan_hasil(
     oleh: str,
 ) -> None:
     with conn.transaction():
+        # Dua tab bisa menjalankan agen bersamaan. Yang selesai belakangan menggantikan usulan sebelumnya.
+        conn.execute("SELECT 1 FROM sessions WHERE id = %s FOR UPDATE", (sesi,))
+        batalkan_usulan(conn, sesi)
         conn.execute(
             f"""INSERT INTO proposals (run_id, session_id, versi, urutan, {KOLOM_USULAN})
                 SELECT %s, s.id, s.versi, x.* FROM sessions s, jsonb_to_recordset(%s) AS x(
