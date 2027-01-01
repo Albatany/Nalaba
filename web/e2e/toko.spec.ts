@@ -37,8 +37,9 @@ test("alur penuh dari Beranda sampai hapus data", async ({ page }) => {
     await kolom.fill("97.000");
     await page.getByRole("button", { name: "Hitung dan setujui" }).click();
     await expect(page.getByRole("heading", { name: "4 usulan menunggu keputusanmu" })).toBeVisible();
-    await page.getByRole("button", { name: "Setujui usulan Tas kanvas polos" }).click();
-    await expect(page.getByRole("heading", { name: "3 usulan menunggu keputusanmu" })).toBeVisible();
+    await page.getByRole("button", { name: "Setujui usulan Tas kanvas polos" }).press("Enter");
+    // Tombolnya hilang, jadi fokus pindah ke judul dan pengguna keyboard tidak mulai dari atas lagi.
+    await expect(page.getByRole("heading", { name: "3 usulan menunggu keputusanmu" })).toBeFocused();
     await page.getByRole("button", { name: "Tolak usulan Botol minum cetak nama" }).click();
     await expect(page.getByRole("heading", { name: "2 usulan menunggu keputusanmu" })).toBeVisible();
     // Kartu yang sudah diputuskan pindah ke riwayat.

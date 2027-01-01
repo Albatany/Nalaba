@@ -158,8 +158,11 @@ function DaftarUsulan({ run, sibuk, galat, onPutuskan, onRiwayat }: PropsUsulan)
   const [pamit, setPamit] = useState<string[]>(() => run.usulan.filter((u) => u.status !== "menunggu").map((u) => u.id));
   const diputuskan = run.usulan.filter((u) => u.status !== "menunggu" && !pamit.includes(u.id)).map((u) => u.id);
   const kunci = diputuskan.join();
+  const judul = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (!kunci) return;
+    // Tombol yang baru ditekan hilang bersama kartunya. Tanpa ini pengguna keyboard mulai lagi dari atas halaman.
+    if (document.activeElement === document.body) judul.current?.focus({ preventScroll: true });
     const id = setTimeout(() => setPamit((p) => [...p, ...kunci.split(",")]), JEDA_PAMIT + LAMA_PERGI);
     return () => clearTimeout(id);
   }, [kunci]);
@@ -170,7 +173,7 @@ function DaftarUsulan({ run, sibuk, galat, onPutuskan, onRiwayat }: PropsUsulan)
   return (
     <section aria-label="Usulan" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-        <h3 className="text-sub" aria-live="polite">
+        <h3 ref={judul} tabIndex={-1} className="text-sub" aria-live="polite">
           {menunggu
             ? `${angka(menunggu)} usulan menunggu keputusanmu`
             : run.usulan.length

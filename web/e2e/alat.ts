@@ -1,8 +1,9 @@
 import { expect, test as dasar, type Page } from "@playwright/test";
 
-/** Uji gagal bila ada galat konsol, galat hidrasi, atau permintaan jaringan yang gagal. */
-export const test = dasar.extend<{ galat: string[] }>({
-  page: async ({ page, context }, pakai, info) => {
+/** Uji gagal bila ada galat konsol, galat hidrasi, atau permintaan jaringan yang gagal, kecuali memang dipancing. */
+export const test = dasar.extend<{ bolehGalat: boolean }>({
+  bolehGalat: [false, { option: true }],
+  page: async ({ page, context, bolehGalat }, pakai, info) => {
     // Batas jalan agen dihitung per IP, jadi tiap uji memakai alamat sendiri.
     await context.setExtraHTTPHeaders({ "x-forwarded-for": `uji-${info.project.name}-${info.testId}-${info.retry}-${Date.now()}` });
     const galat: string[] = [];
@@ -10,7 +11,7 @@ export const test = dasar.extend<{ galat: string[] }>({
     page.on("pageerror", (e) => galat.push(`halaman: ${e}`));
     page.on("response", (r) => r.status() >= 400 && galat.push(`${r.status()} ${r.url()}`));
     await pakai(page);
-    expect(galat, "konsol dan jaringan harus bersih").toEqual([]);
+    if (!bolehGalat) expect(galat, "konsol dan jaringan harus bersih").toEqual([]);
   },
 });
 

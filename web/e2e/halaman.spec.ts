@@ -86,3 +86,26 @@ test("gerak minimal: demo diam dengan sasaran disorot", async ({ page }) => {
   await page.goto("/");
   expect(await page.locator("picture img").evaluate((g: HTMLImageElement) => g.currentSrc)).toMatch(/hero\.svg$/);
 });
+
+test.describe("galat yang disengaja", () => {
+  test.use({ bolehGalat: true });
+
+  test("alamat yang tidak ada dijelaskan", async ({ page }) => {
+    const jawab = await page.goto("/tidak-ada");
+    expect(jawab?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Halaman ini tidak ada");
+    await periksaTataLetak(page, "404");
+    await page.getByRole("link", { name: "Buka Toko saya" }).click();
+    await expect(page.getByRole("heading", { name: "Unggah ekspor pesanan Shopee" })).toBeVisible();
+  });
+
+  test("tampilan yang gagal digambar bisa dicoba lagi", async ({ page }) => {
+    await page.route("**/api/import", (r) => r.fulfill({ json: { produk: null } }));
+    await page.goto("/app?contoh=1");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Halaman ini gagal ditampilkan");
+    await periksaTataLetak(page, "galat halaman");
+    await page.unroute("**/api/import");
+    await page.getByRole("button", { name: "Coba lagi" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Toko saya");
+  });
+});

@@ -29,18 +29,18 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-garis bg-paper pt-[env(safe-area-inset-top)]">
-      <div className="wadah flex h-(--tinggi-header) items-center justify-between gap-6">
+      <div className="wadah flex h-(--tinggi-header) items-center justify-between gap-4 md:gap-6">
         <Link href="/" className="flex h-11 items-center gap-2.5 rounded-kecil text-xl font-bold tracking-tight">
           <Logo gerak />
           Nalaba
         </Link>
-        <nav aria-label="Menu utama" className="relative hidden h-full grid-cols-3 sm:grid">
+        <nav aria-label="Menu utama" className="relative hidden h-full shrink-0 grid-cols-3 sm:grid">
           {MENU.map(({ href, label }) => (
             <Link
               key={href}
               href={href}
               aria-current={jalur === href ? "page" : undefined}
-              className="flex h-full w-28 items-center justify-center font-bold text-muted hover:text-ink aria-[current]:text-ink lg:w-32"
+              className="flex h-full w-21 items-center justify-center font-bold text-muted hover:text-ink aria-[current]:text-ink md:w-28 lg:w-32"
             >
               {label}
             </Link>
@@ -48,7 +48,7 @@ export function Header() {
           {ke >= 0 && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 left-0 h-1 w-1/3 px-4 transition-transform duration-420 ease-halus"
+              className="pointer-events-none absolute bottom-0 left-0 h-1 w-1/3 px-1 transition-transform duration-420 ease-halus md:px-4"
               style={{ transform: `translateX(${ke * 100}%)` }}
             >
               <span className="block h-full rounded-t-full bg-sakura" />
