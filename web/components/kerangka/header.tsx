@@ -3,7 +3,7 @@
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, ViewTransition } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "./logo";
@@ -18,35 +18,42 @@ export const TAUTAN_CONTOH = "/app?contoh=1";
 
 export function Header() {
   const jalur = usePathname();
+  const pertama = useRef(true);
+  const ke = MENU.findIndex((m) => m.href === jalur);
+
+  // Menyalakan gerak masuk halaman mulai perpindahan pertama.
+  useLayoutEffect(() => {
+    if (!pertama.current) document.documentElement.dataset.pindah = "";
+    pertama.current = false;
+  }, [jalur]);
+
   return (
-    <header
-      className="sticky top-0 z-40 border-b border-garis bg-paper pt-[env(safe-area-inset-top)]"
-      style={{ viewTransitionName: "kepala" }}
-    >
+    <header className="sticky top-0 z-40 border-b border-garis bg-paper pt-[env(safe-area-inset-top)]">
       <div className="wadah flex h-(--tinggi-header) items-center justify-between gap-6">
         <Link href="/" className="flex h-11 items-center gap-2.5 rounded-kecil text-xl font-bold tracking-tight">
           <Logo gerak />
           Nalaba
         </Link>
-        <nav aria-label="Menu utama" className="hidden h-full sm:flex">
-          {MENU.map(({ href, label }) => {
-            const aktif = jalur === href;
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={aktif ? "page" : undefined}
-                className="relative flex h-full items-center px-4 font-bold text-muted hover:text-ink aria-[current]:text-ink lg:px-5"
-              >
-                {label}
-                {aktif && (
-                  <ViewTransition name="penanda-menu" share="penanda-menu" default="none">
-                    <span aria-hidden="true" className="absolute inset-x-4 bottom-0 h-1 rounded-t-full bg-sakura lg:inset-x-5" />
-                  </ViewTransition>
-                )}
-              </Link>
-            );
-          })}
+        <nav aria-label="Menu utama" className="relative hidden h-full grid-cols-3 sm:grid">
+          {MENU.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={jalur === href ? "page" : undefined}
+              className="flex h-full w-28 items-center justify-center font-bold text-muted hover:text-ink aria-[current]:text-ink lg:w-32"
+            >
+              {label}
+            </Link>
+          ))}
+          {ke >= 0 && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 left-0 h-1 w-1/3 px-4 transition-transform duration-420 ease-halus"
+              style={{ transform: `translateX(${ke * 100}%)` }}
+            >
+              <span className="block h-full rounded-t-full bg-sakura" />
+            </span>
+          )}
         </nav>
         <Button asChild variant="outline" className="hidden sm:inline-flex">
           <Link href={TAUTAN_CONTOH}>Coba data contoh</Link>

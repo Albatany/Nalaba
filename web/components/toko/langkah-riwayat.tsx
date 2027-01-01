@@ -39,11 +39,11 @@ export function LangkahRiwayat({ riwayat, galat, menghapus, onMuatUlang, onHapus
           aksi={<Button onClick={onUsulan}>Buka usulan</Button>}
         />
       ) : (
-        <ul className="rounded-panel border border-garis bg-surface">
+        <ul className="rounded-panel border border-garis bg-surface @tablet:grid @tablet:grid-cols-[minmax(0,1fr)_auto_auto_auto] @tablet:gap-x-6 @desktop:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
           {riwayat.map((r) => (
             <li
               key={r.id}
-              className="grid animate-masuk gap-x-6 gap-y-2 border-b border-garis px-5 py-4 last:border-b-0 @tablet:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] @tablet:items-center @desktop:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_7rem]"
+              className="grid animate-masuk gap-y-2 border-b border-garis px-5 py-4 last:border-b-0 @tablet:col-span-full @tablet:grid-cols-subgrid @tablet:items-center"
             >
               <div className="min-w-0">
                 <p className="leading-snug font-bold">{r.nama}</p>
@@ -52,17 +52,14 @@ export function LangkahRiwayat({ riwayat, galat, menghapus, onMuatUlang, onHapus
                 </p>
               </div>
               <p className="flex justify-between gap-4">
-                <span className="text-muted @desktop:sr-only">Harga jual</span>
+                <span className="text-muted @tablet:sr-only">Harga jual</span>
                 <Perubahan dari={rupiah(r.harga_jual_lama)} ke={rupiah(r.harga_jual_baru)} />
               </p>
-              <p className="flex justify-between gap-4 @tablet:col-start-2 @desktop:col-start-auto">
-                <span className="text-muted @desktop:sr-only">Margin</span>
+              <p className="flex justify-between gap-4">
+                <span className="text-muted @tablet:sr-only">Margin</span>
                 <Perubahan dari={margin(r.margin_bp_lama)} ke={margin(r.margin_bp_baru)} />
               </p>
-              <Lencana
-                status={r.status}
-                className="justify-self-start @tablet:col-start-3 @tablet:row-span-2 @tablet:row-start-1 @tablet:justify-self-end @desktop:col-start-auto @desktop:row-span-1"
-              />
+              <Lencana status={r.status} className="justify-self-start @tablet:justify-self-end" />
             </li>
           ))}
         </ul>

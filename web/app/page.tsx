@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { REPOSITORI } from "@/components/kerangka/footer";
 import { Halaman } from "@/components/kerangka/halaman";
+import { Hangatkan } from "@/components/kerangka/hangatkan";
 import { TAUTAN_CONTOH } from "@/components/kerangka/header";
 import { BatangMargin } from "@/components/toko/batang-margin";
 import { Perubahan } from "@/components/toko/perubahan";
@@ -108,6 +109,7 @@ export default function Beranda() {
   return (
     <Halaman>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <Hangatkan />
       <Hero />
       <CaraKerja />
       <Fitur />

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function HalamanToko() {
   return (
     <Halaman ringkas>
-      <Suspense fallback={<div className="wadah min-h-[70dvh] pt-10 text-4xl font-bold">Toko saya</div>}>
+      <Suspense fallback={<div className="min-h-dvh" />}>
         <TokoSaya />
       </Suspense>
     </Halaman>

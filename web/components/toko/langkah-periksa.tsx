@@ -155,7 +155,7 @@ export function LangkahPeriksa({ produk, ringkasan, masalah = [], sibuk, galat, 
                   const keliru = salah.includes(id);
                   const nilai = p[kunci];
                   return (
-                    <label key={kunci} className="flex min-w-0 flex-col gap-1">
+                    <label key={kunci} className="flex min-w-0 flex-col gap-2">
                       <span className="text-sm text-muted @desktop:sr-only">{nama}</span>
                       <Input
                         name={id}

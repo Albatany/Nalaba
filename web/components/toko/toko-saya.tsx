@@ -20,6 +20,24 @@ import { LangkahUnggah, PemetaanManual } from "./langkah-unggah";
 import { LangkahUsulan } from "./langkah-usulan";
 import { LANGKAH, PenandaLangkah, type IdLangkah } from "./penanda-langkah";
 
+// Penanda bahwa peramban ini punya toko. Isinya bukan kunci, hanya supaya pengunjung baru tidak perlu menunggu server.
+const PENANDA = "nalaba-ada-toko";
+const ingat = (ada: boolean) => {
+  try {
+    if (ada) localStorage.setItem(PENANDA, "1");
+    else localStorage.removeItem(PENANDA);
+  } catch {
+    // Penyimpanan diblokir peramban. Tidak masalah, toko tetap ditanyakan ke server.
+  }
+};
+const mungkinAda = () => {
+  try {
+    return localStorage.getItem(PENANDA) !== null;
+  } catch {
+    return true;
+  }
+};
+
 const BATAS_BAWAAN: Constraints = { target_margin_bp: 1500, maks_naik_bp: 1000 };
 
 const kalimat = (b: Constraints) => `margin ${persen(b.target_margin_bp)}, naik maksimal ${persen(b.maks_naik_bp)}`;
@@ -66,6 +84,7 @@ export function TokoSaya() {
   const gagal = useCallback(
     (e: unknown, tampilkan: (p: string) => void = setGalat) => {
       if (e instanceof GalatApi && e.status === 401) {
+        ingat(false);
         setToko(null);
         setRun(null);
         setRiwayat(null);
@@ -82,6 +101,7 @@ export function TokoSaya() {
       setGalat("");
       try {
         const baru = await api.impor({ produk, batas, contoh });
+        ingat(true);
         setToko(baru);
         setHasil({ ringkasan, masalah });
         setDampak(undefined);
@@ -134,7 +154,8 @@ export function TokoSaya() {
     const batas = { target_margin_bp: angka("target", 1500), maks_naik_bp: angka("naik", 1000) };
     let ada: Toko | null = null;
     try {
-      ada = await api.toko();
+      ada = mungkinAda() ? await api.toko() : null;
+      if (!ada) ingat(false);
       setToko(ada);
       if (ada) setTujuan(kalimat(ada.batas));
       // Usulan yang belum diputuskan tetap ada setelah halaman dimuat ulang.
@@ -144,6 +165,7 @@ export function TokoSaya() {
         setGalatMuat(pesan(e));
         return;
       }
+      ingat(false);
       setGalat(e.message);
     }
     if (param.get("contoh")) {
@@ -251,6 +273,7 @@ export function TokoSaya() {
     setSibuk("hapus");
     try {
       await api.hapus();
+      ingat(false);
       setToko(null);
       setRun(null);
       setRiwayat(null);
@@ -266,7 +289,7 @@ export function TokoSaya() {
   }
 
   return (
-    <div className="@container">
+    <div className="@container min-h-dvh">
       <div className="wadah flex flex-col gap-8 pt-8 pb-20 @tablet:gap-10 @tablet:pt-10 @desktop:pb-28">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
           <h1 className="text-3xl @tablet:text-4xl">Toko saya</h1>

@@ -1,25 +1,17 @@
 @import "tailwindcss";
 
-/*
- * Di Windows, nama "Helvetica" diam-diam dipetakan ke Arial, jadi huruf cadangan tidak akan pernah terpakai bila
- * ditulis sesudahnya. local() hanya cocok dengan huruf yang benar-benar terpasang: Apple memakai Helvetica asli,
- * perangkat lain memuat TeX Gyre Heros.
- */
+/* Cadangan untuk perangkat tanpa Helvetica Neue, yaitu Windows dan Android. */
 @font-face {
-  font-family: "Nalaba";
+  font-family: "TeX Gyre Heros";
   font-weight: 400;
   font-display: swap;
-  src:
-    local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"),
-    url("/huruf/nalaba-heros-400.woff2") format("woff2");
+  src: url("/huruf/nalaba-heros-400.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Nalaba";
+  font-family: "TeX Gyre Heros";
   font-weight: 700;
   font-display: swap;
-  src:
-    local("Helvetica Neue Bold"), local("HelveticaNeue-Bold"), local("Helvetica Bold"), local("Helvetica-Bold"),
-    url("/huruf/nalaba-heros-700.woff2") format("woff2");
+  src: url("/huruf/nalaba-heros-700.woff2") format("woff2");
 }
 
 :root {
@@ -35,6 +27,8 @@
   --primary: #b92f59;
   --primary-hover: #9e2249;
   --on-primary: #ffffff;
+  /* Pointer demo gelap bertepi putih di kedua tema, seperti kursor sungguhan. */
+  --pointer: #3b2a31;
   --link: #b92f59;
   --garis: #c6a49a;
   --garis-isian: #9c7b72;
@@ -47,6 +41,7 @@
   --tirai: rgb(59 42 49 / 0.45);
   --bayang: 0 1px 2px rgb(59 42 49 / 0.06), 0 12px 32px -12px rgb(59 42 49 / 0.18);
   --tinggi-header: 4rem;
+  --halus: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -73,7 +68,8 @@
 }
 
 @theme inline {
-  --font-sans: "Nalaba", "Helvetica Neue", Helvetica, "TeX Gyre Heros", Arial, sans-serif;
+  /* TeX Gyre Heros mendahului Helvetica, karena Windows diam-diam memetakan nama "Helvetica" ke Arial. */
+  --font-sans: "Helvetica Neue", "TeX Gyre Heros", Helvetica, Arial, sans-serif;
 
   --color-*: initial;
   --color-sakura: var(--sakura);
@@ -89,6 +85,7 @@
   --color-primary-hover: var(--primary-hover);
   --color-on-primary: var(--on-primary);
   --color-link: var(--link);
+  --color-pointer: var(--pointer);
   --color-garis: var(--garis);
   --color-garis-isian: var(--garis-isian);
   --color-sehat: var(--sehat);
@@ -121,7 +118,7 @@
   --container-tablet: 39rem;
   --container-desktop: 62rem;
 
-  --ease-halus: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-halus: var(--halus);
   --animate-masuk: masuk 240ms var(--ease-halus) both;
   --animate-pudar-masuk: pudar 150ms var(--ease-halus) both;
   --animate-pudar-keluar: pudar-keluar 150ms var(--ease-halus) both;
@@ -271,48 +268,22 @@
 /* Logo di header tergambar sekali: garis dulu, lalu titik. */
 .logo-garis {
   stroke-dasharray: 1;
-  animation: gambar 620ms var(--ease-halus) 100ms both;
+  animation: gambar 620ms var(--halus) 100ms both;
 }
 .logo-titik {
   transform-box: fill-box;
   transform-origin: center;
-  animation: titik-muncul 420ms var(--ease-halus) 640ms both;
+  animation: titik-muncul 420ms var(--halus) 640ms both;
 }
 
-/* Perpindahan halaman dan langkah. */
-::view-transition {
-  pointer-events: none;
-}
-::view-transition-group(kepala) {
-  animation: none;
-  z-index: 50;
-}
-::view-transition-old(kepala) {
-  display: none;
-}
-::view-transition-new(kepala) {
-  animation: none;
-}
-::view-transition-group(penanda-menu),
-::view-transition-group(penanda-langkah) {
-  z-index: 60;
-  animation-duration: 420ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-::view-transition-old(.halaman) {
-  animation: pudar 150ms cubic-bezier(0.22, 1, 0.36, 1) reverse both;
-}
-::view-transition-new(.halaman) {
-  animation: masuk 420ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+/* Halaman baru bergeser masuk, kecuali pada kunjungan pertama supaya isinya langsung terlihat. */
+[data-pindah] .halaman {
+  animation: masuk 420ms var(--halus) both;
 }
 
-/* Kartu yang sudah diputuskan pergi ke arah penanda Riwayat, kartu lain mengisi tempatnya. */
-::view-transition-old(.kartu-pergi) {
-  animation: kartu-pergi 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-::view-transition-group(.kartu-geser) {
-  animation-duration: 420ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+/* Kartu yang sudah diputuskan pergi ke arah penanda Riwayat. */
+.kartu-pergi {
+  animation: kartu-pergi 420ms var(--halus) both;
 }
 @keyframes kartu-pergi {
   to {
@@ -324,10 +295,7 @@
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
-  ::after,
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  ::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;

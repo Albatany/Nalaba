@@ -56,8 +56,8 @@ export function LangkahMargin({ toko, dampak, sibuk, galat, onTarif, onLanjut, o
         teks={
           belum > 0 && (
             <>
-              {belum} produk belum bisa dihitung karena HPP-nya kosong.{" "}
-              <button type="button" onClick={onIsiHpp} className="tautan">
+              {belum} produk belum bisa dihitung karena HPP kosong.{" "}
+              <button type="button" onClick={onIsiHpp} className="tautan sentuh inline">
                 Isi HPP
               </button>
             </>
@@ -266,13 +266,16 @@ function FormulirTarif({
         <h3 className="text-sub">Tarif toko</h3>
         <p className="text-sm text-muted">Angka bawaan hanya ilustrasi. Sesuaikan dengan tarif tokomu, lalu lihat dampaknya.</p>
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="@container flex flex-col gap-5 @min-[26rem]:gap-3">
         {isi.map((t, i) => (
-          <div key={i} className="grid grid-cols-[minmax(0,1fr)_5rem_6.5rem_2.25rem] items-end gap-2">
-            <Kolom id={`${id}-nama-${i}`} label="Nama tarif" tampil={i === 0}>
+          <div
+            key={i}
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-end gap-2 @min-[26rem]:grid-cols-[minmax(0,1fr)_5rem_6.5rem_2.25rem]"
+          >
+            <Kolom id={`${id}-nama-${i}`} label="Nama tarif" pertama={i === 0} className="col-span-3 @min-[26rem]:col-span-1">
               <Input id={`${id}-nama-${i}`} value={t.nama} maxLength={60} onChange={(e) => ubah(i, { nama: e.target.value })} className="px-3" />
             </Kolom>
-            <Kolom id={`${id}-persen-${i}`} label="Persen" tampil={i === 0}>
+            <Kolom id={`${id}-persen-${i}`} label="Persen" pertama={i === 0}>
               <Input
                 id={`${id}-persen-${i}`}
                 inputMode="decimal"
@@ -282,7 +285,7 @@ function FormulirTarif({
                 className="angka px-3 text-right font-bold"
               />
             </Kolom>
-            <Kolom id={`${id}-batas-${i}`} label="Batas Rp" tampil={i === 0}>
+            <Kolom id={`${id}-batas-${i}`} label="Batas Rp" pertama={i === 0}>
               <Input
                 id={`${id}-batas-${i}`}
                 inputMode="numeric"
@@ -311,7 +314,7 @@ function FormulirTarif({
         )}
       </div>
       <div className="flex flex-wrap items-end gap-3">
-        <Kolom id={`${id}-proses`} label="Biaya proses per pesanan (Rp)" tampil>
+        <Kolom id={`${id}-proses`} label="Biaya proses per pesanan (Rp)" pertama>
           <Input id={`${id}-proses`} inputMode="numeric" value={proses} onChange={(e) => setProses(e.target.value)} className="angka w-32 text-right" />
         </Kolom>
         <Button type="submit" variant="outline" disabled={sibuk} data-demo="periksa-dampak" className="ml-auto">
@@ -327,10 +330,13 @@ function FormulirTarif({
   );
 }
 
-function Kolom({ id, label, tampil, children }: { id: string; label: string; tampil: boolean; children: ReactNode }) {
+type PropsKolom = { id: string; label: string; pertama: boolean; className?: string; children: ReactNode };
+
+/** Di wadah lebar hanya baris pertama yang memakai label, seperti kepala tabel. */
+function Kolom({ id, label, pertama, className, children }: PropsKolom) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <Label htmlFor={id} className={tampil ? undefined : "sr-only"}>
+    <div className={cn("flex min-w-0 flex-col gap-2", className)}>
+      <Label htmlFor={id} className={pertama ? undefined : "@min-[26rem]:sr-only"}>
         {label}
       </Label>
       {children}

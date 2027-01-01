@@ -17,6 +17,9 @@ import { ADEGAN, PRODUK_DEMO, RINGKASAN_DEMO, setujui, TOKO_DEMO, type Alat, typ
 import { Pemutar } from "./pemutar";
 
 const HALUS = [0.22, 1, 0.36, 1] as const;
+const TINGGI_HEADER = 64;
+/** Bagian panggung yang harus terlihat supaya demo berjalan. */
+const AMBANG_TAMPAK = 0.35;
 
 function useMedia(kueri: string) {
   return useSyncExternalStore(
@@ -158,6 +161,21 @@ export function DemoPanduan() {
     layar.current?.scrollTo({ top: 0, behavior: "instant" });
   }, [keadaan.langkah, putaran]);
 
+  // Di ponsel daftar adegan ada di bawah panggung. Tanpa ini adegan yang dipilih berjalan di luar layar.
+  useEffect(() => {
+    if (!putaran) return;
+    const ke = (cukup: number, behavior: ScrollBehavior) => {
+      if (!panggung.current) return;
+      const { top, bottom, height } = panggung.current.getBoundingClientRect();
+      const terlihat = (Math.min(bottom, innerHeight) - Math.max(top, TINGGI_HEADER)) / height;
+      if (terlihat < cukup) window.scrollTo({ top: scrollY + top - TINGGI_HEADER - 16, behavior });
+    };
+    ke(0.98, diam ? "instant" : "smooth");
+    // Gulir halus bisa dibatalkan peramban. Bila panggung masih di luar layar, langsung ke sana.
+    const id = setTimeout(() => ke(AMBANG_TAMPAK, "instant"), 900);
+    return () => clearTimeout(id);
+  }, [putaran, diam]);
+
   // Berhenti saat panggung tidak terlihat atau tabnya tidak aktif.
   useEffect(() => {
     let diLayar = false;
@@ -167,7 +185,7 @@ export function DemoPanduan() {
         diLayar = e.isIntersecting;
         kabari();
       },
-      { threshold: 0.35 },
+      { threshold: AMBANG_TAMPAK },
     );
     pengamat.observe(panggung.current!);
     document.addEventListener("visibilitychange", kabari);
@@ -242,7 +260,7 @@ export function DemoPanduan() {
           className="relative h-[min(36rem,70dvh)] min-h-104 overflow-hidden rounded-panel border border-garis-isian bg-paper shadow-angkat"
         >
           {/* Isi panggung hanya untuk dilihat. Keterangan di bawahnya menjelaskan hal yang sama dengan kata-kata. */}
-          <div ref={layar} inert aria-hidden="true" className="@container h-full overflow-hidden px-4 py-4 sm:px-6 sm:py-5">
+          <div ref={layar} inert aria-hidden="true" className="@container h-full overflow-hidden [overflow-anchor:none] px-4 py-4 sm:px-6 sm:py-5">
             <Isi key={kunciIsi} keadaan={tampil} setKeadaan={setKeadaan} />
           </div>
           <div ref={penunjuk} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 z-10 will-change-transform" style={{ transform: "translate(50%, 260px)" }}>
@@ -251,7 +269,7 @@ export function DemoPanduan() {
               <span className="absolute -top-5.5 -left-5.5 size-11 rounded-full border-2 border-on-primary bg-sakura/55 shadow-angkat" />
             ) : (
               <svg viewBox="-2 -2 34 46" className="relative -top-0.5 -left-0.5 h-10 w-auto drop-shadow-md">
-                <path d="M0 0V34L9 26L15 40L22 37L16 24H28Z" className="fill-[#3B2A31] stroke-on-primary" strokeWidth={2.5} strokeLinejoin="round" />
+                <path d="M0 0V34L9 26L15 40L22 37L16 24H28Z" className="fill-pointer stroke-on-primary" strokeWidth={2.5} strokeLinejoin="round" />
               </svg>
             )}
           </div>
@@ -283,7 +301,7 @@ export function DemoPanduan() {
           >
             <SkipForward aria-hidden="true" />
           </Button>
-          <Button asChild className={cn("ml-auto", selesai && "animate-denyut")}>
+          <Button asChild className={cn("w-full sm:ml-auto sm:w-auto", selesai && "animate-denyut")}>
             <Link href={TAUTAN_CONTOH}>Coba sekarang</Link>
           </Button>
         </div>

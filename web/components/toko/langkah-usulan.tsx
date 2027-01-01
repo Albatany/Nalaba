@@ -2,7 +2,7 @@
 
 import { cn } from "cn";
 import { LoaderCircle } from "lucide-react";
-import { startTransition, useEffect, useRef, useState, ViewTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +19,7 @@ const PENULIS = { gemini: "Gemini", nvidia: "NVIDIA", openrouter: "OpenRouter" }
 
 // Cukup lama untuk melihat batang margin bergerak sebelum kartunya pindah ke riwayat.
 const JEDA_PAMIT = 1400;
+const LAMA_PERGI = 420;
 
 type Props = {
   tujuan: string;
@@ -159,7 +160,7 @@ function DaftarUsulan({ run, sibuk, galat, onPutuskan, onRiwayat }: PropsUsulan)
   const kunci = diputuskan.join();
   useEffect(() => {
     if (!kunci) return;
-    const id = setTimeout(() => startTransition(() => setPamit((p) => [...p, ...kunci.split(",")])), JEDA_PAMIT);
+    const id = setTimeout(() => setPamit((p) => [...p, ...kunci.split(",")]), JEDA_PAMIT + LAMA_PERGI);
     return () => clearTimeout(id);
   }, [kunci]);
 
@@ -184,16 +185,15 @@ function DaftarUsulan({ run, sibuk, galat, onPutuskan, onRiwayat }: PropsUsulan)
       </div>
       {menunggu > 0 && <p className="text-sm text-muted">Simulasi ini dengan asumsi jumlah terjual tetap.</p>}
       {tampil.map((u) => (
-        <ViewTransition key={u.id} exit="kartu-pergi" update="kartu-geser" default="none">
-          <KartuUsulan
-            usulan={u}
-            targetBp={run.batas.target_margin_bp}
-            sibuk={sibuk === u.id}
-            terkunci={!!sibuk}
-            galat={galat?.id === u.id ? galat.pesan : undefined}
-            onPutuskan={onPutuskan}
-          />
-        </ViewTransition>
+        <KartuUsulan
+          key={u.id}
+          usulan={u}
+          targetBp={run.batas.target_margin_bp}
+          sibuk={sibuk === u.id}
+          terkunci={!!sibuk}
+          galat={galat?.id === u.id ? galat.pesan : undefined}
+          onPutuskan={onPutuskan}
+        />
       ))}
       {!tampil.length && run.usulan.length > 0 && (
         <div>
@@ -253,7 +253,9 @@ function KartuUsulan({ usulan: u, targetBp, sibuk, terkunci, galat, onPutuskan }
       className={cn(
         "flex flex-col gap-4 rounded-panel border border-garis bg-surface p-5 transition-opacity duration-240 @tablet:p-6",
         u.status === "ditolak" && "opacity-55",
+        !menunggu && "kartu-pergi",
       )}
+      style={menunggu ? undefined : { animationDelay: `${JEDA_PAMIT}ms` }}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
@@ -323,7 +325,7 @@ function KartuUsulan({ usulan: u, targetBp, sibuk, terkunci, galat, onPutuskan }
       {galat && <Galat pesan={galat} />}
 
       {menunggu && !ubah && (
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2 @tablet:gap-3">
           <Button data-demo="setujui" disabled={terkunci} onClick={() => putuskan("setujui")} aria-label={`Setujui usulan ${u.nama}`}>
             {sibuk ? "Menerapkan" : "Setujui"}
           </Button>

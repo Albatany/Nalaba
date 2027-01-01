@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Halaman } from "@/components/kerangka/halaman";
+import { Hangatkan } from "@/components/kerangka/hangatkan";
 import { DemoPanduan } from "@/components/panduan/demo";
 import demo from "@/lib/demo.json";
 import { angka, margin, persen, rupiah } from "@/lib/format";
@@ -33,6 +34,7 @@ const MASALAH = [
 export default function Panduan() {
   return (
     <Halaman ringkas>
+      <Hangatkan />
       <div className="wadah flex flex-col gap-10 pt-10 pb-20 md:pt-14 md:pb-28">
         <div className="max-w-3xl">
           <h1 className="text-bagian">Lihat Nalaba bekerja</h1>

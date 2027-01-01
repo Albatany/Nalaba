@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { ChevronDown } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -145,24 +146,27 @@ export function PemetaanManual({
               <Label htmlFor={`peta-${kolom}`}>
                 {label} {!wajib && <span className="font-normal text-muted">(boleh kosong)</span>}
               </Label>
-              <select
-                id={`peta-${kolom}`}
-                name={kolom}
-                required={wajib}
-                defaultValue={lembar.peta[kolom] ?? ""}
-                className="h-11 rounded-kendali border border-garis-isian bg-surface px-3 text-base hover:border-ink"
-              >
-                <option value="">{wajib ? "Pilih kolom" : "Tidak ada"}</option>
-                {lembar.judul.map(
-                  (judul, i) =>
-                    judul && (
-                      <option key={i} value={i}>
-                        {judul}
-                        {contoh[i] ? `, misalnya ${String(contoh[i]).slice(0, 24)}` : ""}
-                      </option>
-                    ),
-                )}
-              </select>
+              <div className="relative">
+                <select
+                  id={`peta-${kolom}`}
+                  name={kolom}
+                  required={wajib}
+                  defaultValue={lembar.peta[kolom] ?? ""}
+                  className="h-11 w-full appearance-none rounded-kendali border border-garis-isian bg-surface pr-10 pl-3.5 text-base text-ellipsis text-ink hover:border-ink"
+                >
+                  <option value="">{wajib ? "Pilih kolom" : "Tidak ada"}</option>
+                  {lembar.judul.map(
+                    (judul, i) =>
+                      judul && (
+                        <option key={i} value={i}>
+                          {judul}
+                          {contoh[i] ? `, misalnya ${String(contoh[i]).slice(0, 24)}` : ""}
+                        </option>
+                      ),
+                  )}
+                </select>
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3.5 my-auto size-4 text-muted" />
+              </div>
             </div>
           );
         })}
