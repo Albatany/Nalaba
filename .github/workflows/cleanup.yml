@@ -1,0 +1,27 @@
+name: Hapus data kedaluwarsa
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: cleanup
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Panggil /api/cleanup
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CLEANUP_SECRET: ${{ secrets.CLEANUP_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CLEANUP_SECRET" ]; then
+            echo "::error::Isi secrets APP_URL dan CLEANUP_SECRET di pengaturan repositori."
+            exit 1
+          fi
+          curl --fail --silent --show-error --retry 3 --max-time 60 \
+            --request POST --header "Authorization: Bearer $CLEANUP_SECRET" "${APP_URL%/}/api/cleanup"

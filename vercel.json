@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "services",
+  "regions": ["sin1"],
+  "services": {
+    "web": { "root": "web/" },
+    "api": {
+      "root": "api/",
+      "entrypoint": "main:app",
+      "functions": { "**/*.py": { "maxDuration": 120, "excludeFiles": "tests/**" } }
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}
